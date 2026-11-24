@@ -278,6 +278,12 @@ and Functions</a></td>
 href="https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture11/">Midterm
 2 Review</a></td>
 </tr>
+<tr class="even">
+<td>12</td>
+<td><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture12/">Structs;
+Grouping Related Data</a></td>
+</tr>
 </tbody>
 </table>
 </section>
@@ -567,6 +573,48 @@ Multiple Values</a></td>
 <code>main()</code>'s result variables start as garbage, then the
 function fills them in through pointers: one call, two results, and no
 <code>return</code> value.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="week-12-structs" class="level3">
+<h3>Week 12: Structs</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Demo</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-members/">Inside
+a Struct: Members and Initialization</a></td>
+<td>Watch one variable, <code>s1</code>, hold three members, from a
+plain initializer list and from designated initializers. Members you
+leave out are set to zero, so a <code>char</code> array becomes the
+empty string <code>""</code>.</td>
+</tr>
+<tr class="even">
+<td><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-arrow/">Dot
+or Arrow?</a></td>
+<td><code>p</code> holds the address of <code>s1</code>; watch
+<code>p-&gt;gpa</code> follow that arrow and change a member of
+<code>s1</code>. Then a quick check: which of <code>s1.gpa</code>,
+<code>p-&gt;gpa</code>, <code>p.gpa</code> and <code>s1-&gt;gpa</code>
+compile?</td>
+</tr>
+<tr class="odd">
+<td><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-functions/">Structs
+and Functions: Copy or Address?</a></td>
+<td><code>print_student(s1)</code> copies all 60 bytes of the structure;
+the same function written with a pointer is handed only an 8-byte
+address. <code>curve_gpa(&amp;s1)</code> uses that address to change
+<code>s1</code> itself, and a <code>const</code> pointer can read but
+not change.</td>
 </tr>
 </tbody>
 </table>

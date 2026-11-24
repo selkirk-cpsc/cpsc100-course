@@ -1,0 +1,957 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structs; Grouping Related Data · CPSC 100 Notes</title>
+<style>
+  :root {
+    --bg: #f6f6f3;
+    --panel: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6b6b72;
+    --line: #d6d6db;
+    --accent: #2f6fde;
+    --accent-soft: #dce8fd;
+    --alert: #911a28;
+    --code-bg: #f1f1ee;
+    --tok-kw: #7048e8; --tok-type: #0e7178; --tok-num: #b35a00;
+    --tok-str: #2b8a3e; --tok-com: #8a8a93; --tok-pre: #c2255c; --tok-fn: #1c4fb8;
+    --term-bg: #ffffff; --term-ink: #1d1d1f; --term-line: #c9c9cf; --term-in: #1a7f37;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141518; --panel: #1e1f23; --ink: #ececf0; --muted: #9b9ca5;
+      --line: #3a3b42; --accent: #6ea0ff; --accent-soft: #1d3157; --alert: #ff8f9c;
+      --code-bg: #25262b;
+      --tok-kw: #b197fc; --tok-type: #3bc9db; --tok-num: #ffa94d;
+      --tok-str: #69db7c; --tok-com: #868e96; --tok-pre: #f783ac; --tok-fn: #74c0fc;
+      --term-bg: #1d1f23; --term-ink: #e6e6e9; --term-line: #33363d; --term-in: #7ee787;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141518; --panel: #1e1f23; --ink: #ececf0; --muted: #9b9ca5;
+    --line: #3a3b42; --accent: #6ea0ff; --accent-soft: #1d3157; --alert: #ff8f9c;
+    --code-bg: #25262b;
+    --tok-kw: #b197fc; --tok-type: #3bc9db; --tok-num: #ffa94d;
+    --tok-str: #69db7c; --tok-com: #868e96; --tok-pre: #f783ac; --tok-fn: #74c0fc;
+    --term-bg: #1d1f23; --term-ink: #e6e6e9; --term-line: #33363d; --term-in: #7ee787;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+
+  .topbar { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .topbar .in { max-width: 820px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; }
+  .topbar a { text-decoration: none; font-weight: 600; }
+  .topbar .crumb { color: var(--muted); font-size: .9rem; }
+
+  main { max-width: 820px; margin: 0 auto; padding: 8px 16px 48px; }
+  header.title { margin: 28px 0 8px; }
+  header.title .week { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; }
+  header.title h1 { margin: 4px 0 0; font-size: 2.1rem; line-height: 1.2; }
+
+  nav#TOC { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 20px 0 8px; }
+  nav#TOC::before { content: "In this chapter"; display: block; font-weight: 700; margin-bottom: 4px; }
+  nav#TOC ul { margin: 0; padding-left: 1.2em; }
+
+  h2 { font-size: 1.6rem; margin: 2.4em 0 .4em; padding-bottom: .2em; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.2rem; margin: 1.8em 0 .3em; }
+  p, li { max-width: 72ch; }
+  li { margin: .2em 0; }
+  li > p { margin: 0; }
+  .alert { color: var(--alert); font-weight: 600; }
+  :not(pre) > code { background: var(--code-bg); padding: .08em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+  math[display="block"] { overflow-x: auto; max-width: 100%; }
+
+  div.sourceCode { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; margin: 1em 0; overflow-x: auto; }
+  pre.sourceCode { margin: 0; padding: 12px 14px; line-height: 1.5; }
+  /* program output and shell sessions (minted text blocks) */
+  pre:not(.sourceCode) { background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+  /* sample runs of a program (make_notes.py compiles and runs it): a terminal
+     box in the page's theme, with what the user typed highlighted in green */
+  .runoutput { margin: -.3em 0 1.2em; }
+  .run-label { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: .7em 0 .25em; }
+  pre.terminal { background: var(--term-bg); color: var(--term-ink); border: 1px solid var(--term-line); border-radius: 8px; padding: 10px 14px; margin: 0 0 .5em; overflow-x: auto; line-height: 1.5; }
+  pre.terminal .in { color: var(--term-in); font-weight: 700; }
+  .run-label .run-setup { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  pre.numberSource code > span { position: relative; left: -4em; }
+  pre.numberSource { margin-left: 3em; border-left: 1px solid var(--line); padding-left: 4px; }
+  pre.numberSource code > span > a:first-child::before {
+    content: counter(source-line); counter-increment: source-line; position: relative; left: -1em;
+    text-align: right; vertical-align: baseline; display: inline-block; width: 4em; color: var(--tok-com);
+  }
+  pre.numberSource code { counter-reset: source-line 0; }
+  pre > code.sourceCode > span { display: inline-block; line-height: 1.5; }
+  code.sourceCode > span > a:first-child { text-decoration: none; }
+  code span.kw, code span.cf { color: var(--tok-kw); font-weight: 600; }
+  code span.dt { color: var(--tok-type); }
+  code span.dv, code span.fl, code span.bn, code span.cn { color: var(--tok-num); }
+  code span.st, code span.ch, code span.sc, code span.ss, code span.vs { color: var(--tok-str); }
+  code span.co, code span.cv, code span.do, code span.an { color: var(--tok-com); font-style: italic; }
+  code span.pp, code span.im { color: var(--tok-pre); }
+  code span.fu, code span.bu { color: var(--tok-fn); }
+
+  img { max-width: 100%; height: auto; }
+  img.diagram { background: #fff; border-radius: 8px; padding: 8px; display: block; margin: 0 auto; }
+  /* PNGs are drawings (some with transparent backgrounds): same white card, so dark lines stay visible in dark mode */
+  img[src*=".png"] { background: #fff; border-radius: 8px; padding: 8px; }
+  .center, figure { text-align: center; }
+  figure { margin: 1em 0; }
+  figcaption { color: var(--muted); font-size: .9rem; }
+  .credit { text-align: center; color: var(--muted); font-size: .78rem; margin-top: -.6em; }
+  .credit p { max-width: none; }
+
+  /* slide columns: a figure keeps its natural width and the other column
+     fills the rest; when both can't fit, they stack (see notes.lua) */
+  .columns { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .columns > .column { flex: 1 1 280px; min-width: 0; }
+  .columns > .column.figure-col { flex: 0 1 auto; max-width: 100%; margin: 0 auto; }
+  .columns > .column.figure-col img:not(.diagram) { width: 320px; }
+
+  .multicol ul { columns: 4 8em; list-style: none; padding-left: 0; }
+
+  .callout { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 4px 16px; margin: 1em 0; }
+  .tryit { background: var(--accent-soft); border-radius: 10px; padding: 6px 18px; margin: 1.2em 0; }
+  .tryit .center { text-align: left; }
+  a.demo-link { display: inline-block; background: var(--accent); color: var(--bg); padding: 6px 14px; border-radius: 8px; text-decoration: none; }
+  a.demo-link code { background: none; color: inherit; }
+
+  table { border-collapse: collapse; margin: 1em auto; display: block; overflow-x: auto; max-width: 100%; width: fit-content; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pager a { text-decoration: none; max-width: 48%; }
+  .pager .label { display: block; color: var(--muted); font-size: .85rem; }
+  .pager .next { margin-left: auto; text-align: right; }
+  .pager.top { margin-top: 16px; padding: 0 0 12px; border-top: none; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .pager.top + header.title { margin-top: 18px; }
+  .theme-toggle { font: inherit; font-size: .85rem; line-height: 1.2; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .topbar .theme-toggle { margin-left: auto; }
+  .topbar .print-btn + .theme-toggle { margin-left: 0; }
+  .topbar a { white-space: nowrap; }
+  @media (max-width: 480px) { .topbar .in:has(.print-btn) .crumb { display: none; } }
+
+  /* printing (the Print / PDF button, or the browser's own Print): light colours
+     on white, no site navigation, code wrapped instead of scrolling, and
+     headings, figures and code kept off page breaks where they fit */
+  @media print {
+    :root:not([data-print]), :root[data-theme] {   /* outranks the dark-mode rules */
+      --bg: #ffffff; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b72;
+      --line: #d6d6db; --accent: #2f6fde; --accent-soft: #eef3fd; --alert: #911a28;
+      --code-bg: #f6f6f3;
+      --tok-kw: #7048e8; --tok-type: #0e7178; --tok-num: #b35a00;
+      --tok-str: #2b8a3e; --tok-com: #8a8a93; --tok-pre: #c2255c; --tok-fn: #1c4fb8;
+      --term-bg: #ffffff; --term-ink: #1d1d1f; --term-line: #c9c9cf; --term-in: #1a7f37;
+    }
+    @page { margin: 15mm 14mm; }
+    body { background: #fff; font-size: 11pt; line-height: 1.5; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .topbar, .pager, .theme-toggle, .print-btn { display: none !important; }
+    main { max-width: none; padding: 0; }
+    header.title { margin-top: 0; }
+    h1, h2, h3, h4, .run-label, .label { break-after: avoid; page-break-after: avoid; }
+    figure, img, svg, .columns, .callout, .tryit, table, nav#TOC,
+    div.sourceCode, pre, .runoutput { break-inside: avoid; page-break-inside: avoid; }
+    div.sourceCode, pre, pre.terminal, table, .animation { overflow: visible !important; }
+    pre, pre code, pre.terminal { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+    pre > code.sourceCode > span { display: inline; }
+    a { text-decoration: none; }
+  }
+</style>
+<script>
+  // apply a saved light/dark choice before the page draws (no flash)
+  try { var t = localStorage.getItem('cpsc100-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <a href="../../">CPSC 100</a>
+  <span class="crumb">Lecture notes</span>
+  <button type="button" class="theme-toggle print-btn" onclick="window.print()" title="Print this page, or choose Save as PDF in the print dialog">⎙ Print / PDF</button>
+  <button type="button" class="theme-toggle" id="theme-toggle">☾ Dark</button>
+</div></div>
+<main>
+<nav class="pager top" aria-label="Previous and next lecture">
+<a class="prev" href="../lecture11/"><span class="label">← Previous</span>Week
+11: Midterm 2 Review</a>
+
+</nav>
+<header class="title">
+<div class="week">Week 12</div>
+<h1>Structs; Grouping Related Data</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#motivation" id="toc-motivation">Motivation</a></li>
+<li><a href="#defining-and-using-structures"
+id="toc-defining-and-using-structures">Defining and Using
+Structures</a></li>
+<li><a href="#structures-and-pointers"
+id="toc-structures-and-pointers">Structures and Pointers</a></li>
+<li><a href="#structures-and-functions"
+id="toc-structures-and-functions">Structures and Functions</a></li>
+<li><a href="#arrays-of-structures" id="toc-arrays-of-structures">Arrays
+of Structures</a></li>
+<li><a href="#typedef" id="toc-typedef"><code>typedef</code></a></li>
+<li><a href="#summary" id="toc-summary">Summary</a></li>
+</ul>
+</nav>
+<section id="motivation" class="level2">
+<h2>Motivation</h2>
+<section id="introduction-to-structures" class="level3">
+<h3>Introduction to Structures</h3>
+<p>So far, we have used:</p>
+<ul>
+<li><p><strong>basic types</strong>: <code
+class="sourceCode c"><span class="dt">int</span></code>, <code
+class="sourceCode c"><span class="dt">float</span></code>, <code
+class="sourceCode c"><span class="dt">char</span></code>, …</p></li>
+<li><p><strong>arrays</strong>: collections of elements of the
+<em>same</em> type</p></li>
+</ul>
+<p>But many real-world concepts have <em>different kinds of data</em>
+grouped together.</p>
+<ul>
+<li><p>Example: a student has a name, ID number, and GPA.</p></li>
+</ul>
+<p>A <span class="alert">structure</span> (<code
+class="sourceCode c"><span class="kw">struct</span></code>) lets us
+define a <strong>new type</strong> that acts as a
+<strong>container</strong> for related pieces of data, grouped under a
+single name.</p>
+</section>
+<section id="motivation-grouping-related-data" class="level3">
+<h3>Motivation: Grouping Related Data</h3>
+<p>Without structures, we might write:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span>  student_name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>   student_id<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> student_gpa<span class="op">;</span></span></code></pre></div>
+<ul>
+<li><p>These variables are <strong>logically connected</strong>, but the
+compiler does not know that they belong together.</p></li>
+<li><p>Using a <code
+class="sourceCode c"><span class="kw">struct</span></code>, we can
+bundle them into a single unit:</p></li>
+</ul>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Now we can work with <code class="sourceCode c">Student</code> as
+<strong>one object</strong> that represents a student.</p>
+</section>
+</section>
+<section id="defining-and-using-structures" class="level2">
+<h2>Defining and Using Structures</h2>
+<section id="defining-a-struct-type" class="level3">
+<h3>Defining a <code>struct</code> Type</h3>
+<p>A <code class="sourceCode c"><span class="kw">struct</span></code>
+definition creates a <strong>new type</strong> made up of fields
+(members); a <strong>blueprint</strong>, not a variable.</p>
+<p>General form:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> TypeName <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    type1 member1<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    type2 member2<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<ul>
+<li><p>The definition ends with a semicolon.</p></li>
+<li><p>This does <strong>not</strong> create any variables yet; it only
+defines the layout.</p></li>
+<li><p>The structure name becomes a reusable type (like <code
+class="sourceCode c"><span class="dt">int</span></code> or <code
+class="sourceCode c"><span class="dt">float</span></code>).</p></li>
+</ul>
+</section>
+<section id="naming-conventions" class="level3">
+<h3>Naming Conventions</h3>
+<p>With structure types added, our programs now have four kinds of
+names. The <strong>capitalization</strong> tells the reader which kind
+each one is:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><strong>Kind of name</strong></th>
+<th style="text-align: left;"><strong>Convention</strong></th>
+<th style="text-align: left;"><strong>Examples</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Variables</td>
+<td style="text-align: left;">lower_case</td>
+<td style="text-align: left;"><code class="sourceCode c">gpa</code>,
+<code class="sourceCode c">student_count</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Functions</td>
+<td style="text-align: left;">lower_case</td>
+<td style="text-align: left;"><code
+class="sourceCode c">print_student</code>, <code
+class="sourceCode c">curve_gpa</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Structure types</td>
+<td style="text-align: left;">CapitalizedWords</td>
+<td style="text-align: left;"><code class="sourceCode c">Student</code>,
+<code class="sourceCode c">ClassRoster</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Constants</td>
+<td style="text-align: left;">ALL_CAPS</td>
+<td style="text-align: left;"><code
+class="sourceCode c">MAX_STUDENTS</code>, <code
+class="sourceCode c">PI</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Constants means both <code>#define</code> names and <code
+class="sourceCode c"><span class="dt">const</span></code> variables
+(Week 3).</p></li>
+<li><p>These are <strong>conventions</strong>, not rules: the compiler
+accepts any valid name (Week 2).</p></li>
+<li><p>Other projects use other styles (e.g., <code
+class="sourceCode c">studentCount</code>); what matters most is being
+<strong>consistent</strong>.</p></li>
+</ul>
+</section>
+<section id="declaring-variables-of-a-structure" class="level3">
+<h3>Declaring Variables of a Structure</h3>
+<p>Once the structure type is defined, we create
+<strong>instances</strong> (variables) of that type using <code
+class="sourceCode c"><span class="kw">struct</span> TypeName</code>:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1<span class="op">;</span>     <span class="co">// one Student variable</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s2<span class="op">,</span> s3<span class="op">;</span> <span class="co">// multiple variables</span></span></code></pre></div>
+<ul>
+<li><p>Each variable <code class="sourceCode c">s1</code>, <code
+class="sourceCode c">s2</code>, <code class="sourceCode c">s3</code>
+contains its own <code class="sourceCode c">name</code>, <code
+class="sourceCode c">id</code>, and <code
+class="sourceCode c">gpa</code>.</p></li>
+<li><p>The members of a structure variable are laid out in memory in the
+order they are declared.</p></li>
+</ul>
+</section>
+<section id="initializing-structures" class="level3">
+<h3>Initializing Structures</h3>
+<p>Like arrays, structure variables can be initialized at the moment
+they are declared. Use a brace-enclosed list of values in member
+order:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span></code></pre></div>
+<ul>
+<li><p>Each initializer corresponds to a structure member in its
+declared order.</p></li>
+<li><p>Members not listed are automatically set to zero (just like array
+initialization): <code
+class="sourceCode c"><span class="dv">0</span></code> for numbers, and
+<code class="text">'\0'</code> in every character of a <code
+class="sourceCode c"><span class="dt">char</span></code> array, so a
+string member starts as <code
+class="sourceCode c"><span class="st">&quot;&quot;</span></code>.</p></li>
+</ul>
+</section>
+<section id="designated-initializers" class="level3">
+<h3>Designated Initializers</h3>
+<p>Instead of relying on member order, you can <strong>name</strong>
+each member you initialize with <code
+class="sourceCode c"><span class="op">.</span>member <span class="op">=</span> value</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{.</span>id <span class="op">=</span> <span class="dv">12345</span><span class="op">,</span> <span class="op">.</span>gpa <span class="op">=</span> <span class="fl">3.9</span><span class="op">,</span> <span class="op">.</span>name <span class="op">=</span> <span class="st">&quot;Grace Hopper&quot;</span><span class="op">};</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s2 <span class="op">=</span> <span class="op">{.</span>id <span class="op">=</span> <span class="dv">54321</span><span class="op">};</span>   <span class="co">// name is &quot;&quot;, gpa is 0.0</span></span></code></pre></div>
+<ul>
+<li><p>The members can be listed in <strong>any order</strong>.</p></li>
+<li><p>Members you leave out are still set to zero.</p></li>
+<li><p>Easier to read, and the code still works if someone later
+reorders the members in the <code
+class="sourceCode c"><span class="kw">struct</span></code>
+definition.</p></li>
+</ul>
+</section>
+<section id="accessing-structure-members-the-dot-operator"
+class="level3">
+<h3>Accessing Structure Members: the Dot Operator</h3>
+<p>To access members of a structure <strong>variable</strong>, use the
+<strong>dot operator</strong> (<code
+class="sourceCode c"><span class="op">.</span></code>):</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>variable<span class="op">.</span>member</span></code></pre></div>
+<p>Example:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Name: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> s1<span class="op">.</span>name<span class="op">);</span> <span class="co">// Name: Grace Hopper</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;ID: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span>   s1<span class="op">.</span>id<span class="op">);</span>   <span class="co">// ID: 12345</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;GPA: </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s1<span class="op">.</span>gpa<span class="op">);</span> <span class="co">// GPA: 3.9</span></span></code></pre></div>
+<p>Each member behaves like an ordinary variable of its own type; the
+structure itself collects all of them into a single object.</p>
+</section>
+<section id="try-it-inside-a-struct" class="level3">
+<h3>Try It: Inside a Struct</h3>
+<div class="tryit">
+<p>See one variable hold three members, and what an initializer fills
+in:</p>
+<div class="center">
+<p><span><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-members/"
+class="demo-link" target="_blank"
+rel="noopener"><code>selkirk-cpsc.github.io/cpsc100-course/demos/struct-members/</code></a></span></p>
+</div>
+<ul>
+<li><p><strong>Initializer list</strong>: values go to members in
+order</p></li>
+<li><p><strong>Designated initializers</strong>: members you leave out
+become zero; <code class="sourceCode c">name</code> becomes <code
+class="sourceCode c"><span class="st">&quot;&quot;</span></code></p></li>
+</ul>
+</div>
+</section>
+<section id="assigning-and-copying-structures" class="level3">
+<h3>Assigning and Copying Structures</h3>
+<p>In C, <strong>entire structures can be assigned</strong> using the
+<code class="sourceCode c"><span class="op">=</span></code> operator.
+This performs a <strong>member-by-member copy</strong>.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s2<span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>s2 <span class="op">=</span> s1<span class="op">;</span>   <span class="co">// copies all members from s1 into s2</span></span></code></pre></div>
+<p>The array member <code class="sourceCode c">name</code> is copied
+too, even though arrays on their own cannot be assigned with <code
+class="sourceCode c"><span class="op">=</span></code>.</p>
+<p><strong>Note:</strong> Structures cannot be compared using <code
+class="sourceCode c"><span class="op">==</span></code> or <code
+class="sourceCode c"><span class="op">!=</span></code>:</p>
+<ul>
+<li><p><code
+class="sourceCode c">s1 <span class="op">==</span> s2</code> is
+invalid!</p></li>
+<li><p>You must compare members individually; <code
+class="sourceCode c">s1<span class="op">.</span>id <span class="op">==</span> s2<span class="op">.</span>id</code>
+is valid.</p></li>
+</ul>
+</section>
+</section>
+<section id="structures-and-pointers" class="level2">
+<h2>Structures and Pointers</h2>
+<section id="pointers-to-structures" class="level3">
+<h3>Pointers to Structures</h3>
+<p>A pointer can point to a structure, just like any other type: declare
+it with <code class="sourceCode c"><span class="op">*</span></code> and
+give it an address with <code>&amp;</code>.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>s1<span class="op">;</span>   <span class="co">// p points to s1</span></span></code></pre></div>
+<p>To reach a member <strong>through a pointer</strong>, use the
+<strong>arrow operator</strong> (<code
+class="sourceCode c"><span class="op">-&gt;</span></code>):</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>p<span class="op">-&gt;</span>gpa <span class="op">+=</span> <span class="dv">0</span><span class="er">.1</span><span class="op">;</span>   <span class="co">// changes s1.gpa to 4.0</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st">, </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> p<span class="op">-&gt;</span>name<span class="op">,</span> p<span class="op">-&gt;</span>gpa<span class="op">);</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co">// prints: Grace Hopper, 4.0</span></span></code></pre></div>
+</section>
+<section id="or--" class="level3">
+<h3><code>.</code> or <code>-&gt;</code>?</h3>
+<p>One rule decides which operator to use:</p>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><strong>You have…</strong></th>
+<th style="text-align: left;"><strong>Use</strong></th>
+<th style="text-align: left;"><strong>Example</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">a structure</td>
+<td style="text-align: left;"><code
+class="sourceCode c"><span class="op">.</span></code></td>
+<td style="text-align: left;"><code
+class="sourceCode c">s1<span class="op">.</span>gpa</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">a pointer to a structure</td>
+<td style="text-align: left;"><code
+class="sourceCode c"><span class="op">-&gt;</span></code></td>
+<td style="text-align: left;"><code
+class="sourceCode c">p<span class="op">-&gt;</span>gpa</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The first two lines change the same member of the same variable:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>s1<span class="op">.</span>gpa <span class="op">=</span> <span class="fl">3.8</span><span class="op">;</span>   <span class="co">// s1 is a structure</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>p<span class="op">-&gt;</span>gpa <span class="op">=</span> <span class="fl">3.2</span><span class="op">;</span>   <span class="co">// p is a pointer to s1</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s1<span class="op">.</span>gpa<span class="op">);</span>   <span class="co">// prints 3.2</span></span></code></pre></div>
+<p>You’ll use <code
+class="sourceCode c"><span class="op">-&gt;</span></code> most when a
+function receives a pointer to a structure; that’s next.</p>
+</section>
+<section id="try-it-dot-or-arrow" class="level3">
+<h3>Try It: Dot or Arrow?</h3>
+<div class="tryit">
+<p>Watch <code
+class="sourceCode c">p<span class="op">-&gt;</span>gpa</code> follow the
+pointer into <code class="sourceCode c">s1</code>, then test
+yourself:</p>
+<div class="center">
+<p><span><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-arrow/"
+class="demo-link" target="_blank"
+rel="noopener"><code>selkirk-cpsc.github.io/cpsc100-course/demos/struct-arrow/</code></a></span></p>
+</div>
+<ul>
+<li><p><strong>Pointer to a struct</strong>: one line changes <code
+class="sourceCode c">s1</code> without naming it</p></li>
+<li><p><strong>Quick check</strong>: which of <code
+class="sourceCode c">s1<span class="op">.</span>gpa</code>, <code
+class="sourceCode c">p<span class="op">-&gt;</span>gpa</code>, <code
+class="sourceCode c">p<span class="op">.</span>gpa</code>, <code
+class="sourceCode c">s1<span class="op">-&gt;</span>gpa</code>
+compile?</p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="structures-and-functions" class="level2">
+<h2>Structures and Functions</h2>
+<section id="where-should-the-struct-definition-go" class="level3">
+<h3>Where Should the <code>struct</code> Definition Go?</h3>
+<p>A <code class="sourceCode c"><span class="kw">struct</span></code>
+definition follows the same <strong>scope</strong> rules as a variable
+(Week 8). Defined inside <code class="sourceCode c">main</code>, only
+<code class="sourceCode c">main</code> can use it:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_student<span class="op">(</span><span class="kw">struct</span> Student s<span class="op">);</span>  <span class="co">// no Student visible here</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> Student <span class="op">{</span> <span class="dt">char</span> name<span class="op">[</span><span class="dv">50</span><span class="op">];</span> <span class="dt">int</span> id<span class="op">;</span> <span class="dt">float</span> gpa<span class="op">;</span> <span class="op">};</span>  <span class="co">// local</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">...</span></span></code></pre></div>
+<pre class="text"><code>warning: &#39;struct Student&#39; declared inside parameter list will not be
+         visible outside of this definition or declaration
+error: parameter 1 (&#39;s&#39;) has incomplete type</code></pre>
+<ul>
+<li><p><code class="sourceCode c">print_student</code> is outside <code
+class="sourceCode c">main</code>, so it cannot see a type defined inside
+<code class="sourceCode c">main</code>.</p></li>
+<li><p>Copying the definition into each function does
+<strong>not</strong> work: C treats them as two different
+types.</p></li>
+</ul>
+</section>
+<section id="the-fix-define-the-struct-at-the-top" class="level3">
+<h3>The Fix: Define the <code>struct</code> at the Top</h3>
+<p>Define the type <strong>once</strong>, outside all functions, before
+the prototypes:</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student <span class="op">{</span> <span class="dt">char</span> name<span class="op">[</span><span class="dv">50</span><span class="op">];</span> <span class="dt">int</span> id<span class="op">;</span> <span class="dt">float</span> gpa<span class="op">;</span> <span class="op">};</span>  <span class="co">// the type</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_student<span class="op">(</span><span class="kw">struct</span> Student s<span class="op">);</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span>  <span class="co">// a variable</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    print_student<span class="op">(</span>s1<span class="op">);</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_student<span class="op">(</span><span class="kw">struct</span> Student s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%d</span><span class="st">): </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">.</span>name<span class="op">,</span> s<span class="op">.</span>id<span class="op">,</span> s<span class="op">.</span>gpa<span class="op">);</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="runoutput">
+<div class="run-label">Sample run</div>
+<pre class="terminal">Grace Hopper (12345): 3.9</pre>
+</div>
+<ul>
+<li><p>The <strong>type</strong> is shared; the
+<strong>variable</strong> <code class="sourceCode c">s1</code> is still
+local to <code class="sourceCode c">main</code>.</p></li>
+<li><p>Unlike a global <em>variable</em>, a type holds no data, so this
+is safe (and normal).</p></li>
+</ul>
+</section>
+<section id="structures-and-functions-pass-by-value" class="level3">
+<h3>Structures and Functions: Pass-by-Value</h3>
+<p>Structures are <strong>passed by value</strong> to functions just
+like <code class="sourceCode c"><span class="dt">int</span></code> or
+<code class="sourceCode c"><span class="dt">float</span></code>. This
+means the function receives a <strong>copy</strong> of the entire
+structure, including its <code class="sourceCode c">name</code> array.
+(Contrast with Week 10: an array passed on its own decays to a pointer,
+but an array <em>inside</em> a structure is copied.)</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_student<span class="op">(</span><span class="kw">struct</span> Student s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%d</span><span class="st">): </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">.</span>name<span class="op">,</span> s<span class="op">.</span>id<span class="op">,</span> s<span class="op">.</span>gpa<span class="op">);</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>print_student<span class="op">(</span>s1<span class="op">);</span> <span class="co">// passes a copy of &#39;s1&#39;</span></span></code></pre></div>
+<p>Output:</p>
+<pre class="text"><code>Grace Hopper (12345): 3.9</code></pre>
+</section>
+<section id="limitations-of-pass-by-value" class="level3">
+<h3>Limitations of Pass-by-Value</h3>
+<p>For small structures, copying is fine. But for <strong>large
+structures</strong>, pass-by-value can be:</p>
+<ul>
+<li><p>inefficient (copies many bytes)</p></li>
+<li><p>unable to modify the original data</p></li>
+</ul>
+<p>A workaround is <strong>passing by reference</strong>: passing a
+<strong>pointer</strong> to the structure instead.</p>
+</section>
+<section id="passing-structures-by-reference" class="level3">
+<h3>Passing Structures by Reference</h3>
+<p>Instead of passing a full structure, we can pass a
+<strong>pointer</strong> to it. This avoids copying and allows the
+function to modify the original.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> curve_gpa<span class="op">(</span><span class="kw">struct</span> Student <span class="op">*</span>p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>gpa <span class="op">+=</span> <span class="dv">0</span><span class="er">.1</span><span class="op">;</span>   <span class="co">// modifies the original Student</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>curve_gpa<span class="op">(&amp;</span>s1<span class="op">);</span>   <span class="co">// pass the address, not a copy</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s1<span class="op">.</span>gpa<span class="op">);</span>   <span class="co">// now 4.0</span></span></code></pre></div>
+<p>From <code>curve_gpa(&amp;s1)</code> on the previous slide:</p>
+<ul>
+<li><p>Only the pointer is passed, not the entire structure.</p></li>
+<li><p>Allows functions to:</p>
+<ul>
+<li><p>efficiently access large structures</p></li>
+<li><p>update values inside the structure</p></li>
+</ul></li>
+<li><p>Uses the <strong>arrow operator</strong> (<code
+class="sourceCode c"><span class="op">-&gt;</span></code>) to access
+members.</p></li>
+</ul>
+</section>
+<section id="read-only-access-const-pointers" class="level3">
+<h3>Read-Only Access: <code>const</code> Pointers</h3>
+<p>What if we want the efficiency of a pointer, but the function should
+<strong>not</strong> change the structure? Add <code
+class="sourceCode c"><span class="dt">const</span></code>, as with <code
+class="sourceCode c"><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span></code>
+in Week 10:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_gpa<span class="op">(</span><span class="dt">const</span> <span class="kw">struct</span> Student <span class="op">*</span>p<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> p<span class="op">-&gt;</span>gpa<span class="op">);</span>   <span class="co">// reading is fine</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    p<span class="op">-&gt;</span>gpa <span class="op">=</span> <span class="dv">0</span><span class="er">.0</span><span class="op">;</span>  <span class="co">// compile error: p points to const</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><p>Only the address is passed, so no large copy is made.</p></li>
+<li><p>The compiler checks that the function body never modifies the
+structure.</p></li>
+</ul>
+</section>
+<section id="try-it-copy-or-address" class="level3">
+<h3>Try It: Copy or Address?</h3>
+<div class="tryit">
+<p>Step through the calls and compare what each function is handed:</p>
+<div class="center">
+<p><span><a
+href="https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-functions/"
+class="demo-link" target="_blank"
+rel="noopener"><code>selkirk-cpsc.github.io/cpsc100-course/demos/struct-functions/</code></a></span></p>
+</div>
+<ul>
+<li><p><strong>Pass a copy</strong>: <code
+class="sourceCode c">print_student<span class="op">(</span>s1<span class="op">)</span></code>
+copies all 60 bytes of <code class="sourceCode c">s1</code></p></li>
+<li><p><strong>Pass an address</strong>: the same <code
+class="sourceCode c">print_student</code>, handed an 8-byte pointer
+instead</p></li>
+<li><p><strong>Change through an address</strong>:
+<code>curve_gpa(&amp;s1)</code> changes <code
+class="sourceCode c">s1</code> itself</p></li>
+<li><p><strong>Read-only (const)</strong>: see why gcc refuses to build
+it</p></li>
+</ul>
+</div>
+</section>
+</section>
+<section id="arrays-of-structures" class="level2">
+<h2>Arrays of Structures</h2>
+<section id="arrays-of-structures-1" class="level3">
+<h3>Arrays of Structures</h3>
+<p>Just like any other type, you can create an <strong>array of
+structures</strong>. Useful when storing many records of the same
+kind.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student roster<span class="op">[</span><span class="dv">3</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">},</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Ada Lovelace&quot;</span><span class="op">,</span> <span class="dv">54321</span><span class="op">,</span> <span class="fl">4.0</span><span class="op">},</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Alan Turing&quot;</span><span class="op">,</span>  <span class="dv">12121</span><span class="op">,</span> <span class="fl">3.7</span><span class="op">}</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Access elements using array indexing + dot operator:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> roster<span class="op">[</span><span class="dv">1</span><span class="op">].</span>name<span class="op">);</span>  <span class="co">// Ada Lovelace</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>roster<span class="op">[</span><span class="dv">2</span><span class="op">].</span>gpa <span class="op">=</span> <span class="fl">3.8</span><span class="op">;</span> <span class="co">// update Alan&#39;s GPA</span></span></code></pre></div>
+<p>Notes:</p>
+<ul>
+<li><p>Each element of the array is a full <code
+class="sourceCode c">Student</code> structure.</p></li>
+<li><p>A very common pattern for organizing collections of records;
+e.g., a student roster.</p></li>
+</ul>
+</section>
+<section id="tip-sizing-an-array-inside-a-struct" class="level3">
+<h3>Tip: Sizing an Array Inside a <code>struct</code></h3>
+<p>To size an array member with a named constant, use
+<code>#define</code>, <strong>not</strong> <code
+class="sourceCode c"><span class="dt">const</span> <span class="dt">int</span></code>:</p>
+<div class="columns">
+<div class="column">
+<p><strong>Does not compile</strong></p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="dt">const</span> <span class="dt">int</span> N <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Roster <span class="op">{</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> ids<span class="op">[</span>N<span class="op">];</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+</div><div class="column">
+<p><strong>Compiles</strong></p>
+<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define N </span><span class="dv">100</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Roster <span class="op">{</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> ids<span class="op">[</span>N<span class="op">];</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+</div>
+</div>
+<p>The <code
+class="sourceCode c"><span class="dt">const</span> <span class="dt">int</span></code>
+version gives:</p>
+<pre class="text"><code>error: variably modified &#39;ids&#39; at file scope</code></pre>
+<p>Why: <code>#define</code> replaces <code
+class="sourceCode c">N</code> with <code
+class="sourceCode c"><span class="dv">100</span></code> <em>before</em>
+compiling, so the compiler sees a fixed number. A <code
+class="sourceCode c"><span class="dt">const</span> <span class="dt">int</span></code>
+is still a variable (Week 3), and an array inside a <code
+class="sourceCode c"><span class="kw">struct</span></code> needs a fixed
+number. (<em>Why</em> it needs one comes down to how the compiler works;
+a topic for a later course.)</p>
+</section>
+<section id="grouping-data-what-we-have-so-far" class="level3">
+<h3>Grouping Data: What We Have So Far</h3>
+<p>We now have two ways to group data, and they combine:</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"></th>
+<th style="text-align: left;"><strong>Array</strong></th>
+<th style="text-align: left;"><strong>Struct</strong></th>
+<th style="text-align: left;"><strong>Array of structs</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Element types</td>
+<td style="text-align: left;">all the same</td>
+<td style="text-align: left;">can differ</td>
+<td style="text-align: left;">each element is a whole struct</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Access</td>
+<td style="text-align: left;">by index: <code
+class="sourceCode c">a<span class="op">[</span>i<span class="op">]</span></code></td>
+<td style="text-align: left;">by name: <code
+class="sourceCode c">s<span class="op">.</span>gpa</code></td>
+<td style="text-align: left;">both:<code
+class="sourceCode c">roster<span class="op">[</span>i<span class="op">].</span>gpa</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Size</td>
+<td style="text-align: left;">fixed when you write the code</td>
+<td style="text-align: left;">fixed by the definition</td>
+<td style="text-align: left;">fixed when you write the code</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Good for</td>
+<td style="text-align: left;">many values of one kind</td>
+<td style="text-align: left;">one record</td>
+<td style="text-align: left;">many records</td>
+</tr>
+</tbody>
+</table>
+<p>Notice the size row: every one of these is <strong>fixed when you
+write the code</strong>. What if you don’t know in advance how many
+records you’ll have?</p>
+</section>
+<section id="what-about-a-preview" class="level3">
+<h3>What About…? (A Preview)</h3>
+<p>Other ways to hold data; <strong>not</strong> covered in this
+course:</p>
+<ul>
+<li><p><strong>Resizable arrays</strong>: request memory while the
+program runs with <code class="sourceCode c">malloc</code>, and grow the
+array as records arrive. See <em>Other Topics: Dynamic
+Memory</em>.</p></li>
+<li><p><strong>Linked lists</strong>: each struct holds a pointer to the
+<em>next</em> one, so records can be added one at a time:</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Node <span class="op">{</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> Student data<span class="op">;</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">struct</span> Node   <span class="op">*</span>next<span class="op">;</span>   <span class="co">// points to the next node (or NULL)</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>A struct can point to its own type only through its
+<strong>tag</strong> (<code
+class="sourceCode c"><span class="kw">struct</span> Node</code>).</p></li>
+<li><p><strong>And more</strong>, in later courses: stacks, queues, hash
+tables, trees; and Python’s built-in <code
+class="sourceCode c">list</code> and <code
+class="sourceCode c">dict</code>, which do the resizing for
+you.</p></li>
+</ul>
+</section>
+</section>
+<section id="typedef" class="level2">
+<h2><code>typedef</code></h2>
+<section id="typedef-creating-new-type-names" class="level3">
+<h3><code>typedef</code>: Creating New Type Names</h3>
+<p>The keyword <code
+class="sourceCode c"><span class="kw">typedef</span></code> provides a
+way of creating new <em>names</em> (aliases) for an existing type. This
+can make code easier to read and maintain.</p>
+<p>General form:</p>
+<div class="sourceCode" id="cb28"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> existing_type NewName<span class="op">;</span></span></code></pre></div>
+<p>For example:</p>
+<div class="sourceCode" id="cb29"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">float</span> Gpa<span class="op">;</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>Gpa g <span class="op">=</span> <span class="fl">3.9</span><span class="op">;</span>   <span class="co">// exactly the same as: float g = 3.9;</span></span></code></pre></div>
+<p><code class="sourceCode c">Gpa</code> and <code
+class="sourceCode c"><span class="dt">float</span></code> are
+interchangeable; <code class="sourceCode c">Gpa</code> just says more
+about what the value <em>means</em>.</p>
+<p>The cost: a reader who sees <code
+class="sourceCode c">Gpa g<span class="op">;</span></code> must look up
+the <code class="sourceCode c"><span class="kw">typedef</span></code> to
+learn it is a <code
+class="sourceCode c"><span class="dt">float</span></code> (e.g., to
+choose <code>%f</code> in <code class="sourceCode c">printf</code>). For
+this reason, <code
+class="sourceCode c"><span class="kw">typedef</span></code> is mostly
+used for structures, not simple types.</p>
+</section>
+<section id="example" class="level3">
+<h3>Example</h3>
+<p>Here the <code
+class="sourceCode c"><span class="kw">struct</span></code> itself has no
+name; <code class="sourceCode c"><span class="kw">typedef</span></code>
+names the type <code>Student</code>:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> Student<span class="op">;</span></span></code></pre></div>
+<p>Note the placement of <code>Student</code> at the end of the <code
+class="sourceCode c"><span class="kw">struct</span></code> definition,
+closed by a semicolon.<br />
+We then declare variables with just <code>Student</code> (no <code
+class="sourceCode c"><span class="kw">struct</span></code> keyword):</p>
+<div class="sourceCode" id="cb31"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>Student s1 <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Grace Hopper&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">,</span> <span class="fl">3.9</span><span class="op">};</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="co">// without typedef:</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="co">// struct Student s1 = {&quot;Grace Hopper&quot;, 12345, 3.9};</span></span></code></pre></div>
+<p>This simplifies function prototypes that take <code>structures</code>
+(like <code>Student</code>) as arguments:</p>
+<div class="sourceCode" id="cb32"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_student<span class="op">(</span>Student s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%d</span><span class="st">): </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">.</span>name<span class="op">,</span> s<span class="op">.</span>id<span class="op">,</span> s<span class="op">.</span>gpa<span class="op">);</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>print_student<span class="op">(</span>s1<span class="op">);</span> <span class="co">// Grace Hopper (12345): 3.9</span></span></code></pre></div>
+<p>Without <code
+class="sourceCode c"><span class="kw">typedef</span></code>:</p>
+<div class="sourceCode" id="cb33"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_student<span class="op">(</span><span class="kw">struct</span> Student s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%d</span><span class="st">): </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">.</span>name<span class="op">,</span> s<span class="op">.</span>id<span class="op">,</span> s<span class="op">.</span>gpa<span class="op">);</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+</section>
+<section id="remarks" class="level3">
+<h3>Remarks</h3>
+<ol>
+<li><p><code class="sourceCode c"><span class="kw">typedef</span></code>
+does <em>not</em> create new types; it simply assigns a convenient
+<code>name</code> (alias) to an existing type.</p></li>
+<li><p>It improves the readability of declarations (compare the two
+<code class="sourceCode c">print_student</code> versions), at the cost
+of <strong>hiding the underlying type</strong>.</p></li>
+<li><p>Next week, that hiding becomes a feature: we’ll see how <code
+class="sourceCode c"><span class="kw">typedef</span></code> plus
+functions let us hide a structure’s internal details behind a clean
+interface.</p></li>
+</ol>
+</section>
+</section>
+<section id="summary" class="level2">
+<h2>Summary</h2>
+<section id="summary-1" class="level3">
+<h3>Summary</h3>
+<ul>
+<li><p>A <code
+class="sourceCode c"><span class="kw">struct</span></code> groups
+related data of <em>different</em> types into one new type.</p></li>
+<li><p>Initialize with <code>{...}</code> in member order, or with
+designated initializers (<code
+class="sourceCode c"><span class="op">.</span>id <span class="op">=</span> <span class="dv">12345</span></code>).</p></li>
+<li><p><code
+class="sourceCode c">s<span class="op">.</span>member</code> for a
+structure; <code
+class="sourceCode c">p<span class="op">-&gt;</span>member</code> for a
+pointer to a structure.</p></li>
+<li><p><code class="sourceCode c"><span class="op">=</span></code>
+copies a whole structure, including its arrays; <code
+class="sourceCode c"><span class="op">==</span></code> does not work on
+structures.</p></li>
+<li><p>Structures are passed by value (copied). Pass a pointer to modify
+the original or avoid the copy; add <code
+class="sourceCode c"><span class="dt">const</span></code> for read-only
+access.</p></li>
+<li><p>Size array members with <code>#define</code>, not <code
+class="sourceCode c"><span class="dt">const</span> <span class="dt">int</span></code>.</p></li>
+<li><p><code class="sourceCode c"><span class="kw">typedef</span></code>
+gives a type a shorter alias.</p></li>
+</ul>
+</section>
+</section>
+<nav class="pager" aria-label="Previous and next lecture">
+<a class="prev" href="../lecture11/"><span class="label">← Previous</span>Week
+11: Midterm 2 Review</a>
+
+</nav>
+</main>
+<script>
+  // light/dark toggle: an explicit choice wins over the system setting
+  (function () {
+    var b = document.getElementById('theme-toggle'), r = document.documentElement;
+    function current() {
+      var t = r.getAttribute('data-theme');
+      return t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+    function show() {
+      var dark = current() === 'dark';
+      b.textContent = dark ? '☀ Light' : '☾ Dark';
+      b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    b.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      r.setAttribute('data-theme', next);
+      try { localStorage.setItem('cpsc100-theme', next); } catch (e) {}
+      show();
+      b.blur();   // so Space goes back to the demo's "next step"
+    });
+    show();
+  })();
+</script>
+</body>
+</html>

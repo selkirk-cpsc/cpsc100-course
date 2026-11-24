@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dot or Arrow?</title>
+<style>
+  :root {
+    --bg: #f6f6f3;
+    --panel: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6b6b72;
+    --line: #a9aab2;
+    --node: #ffffff;
+    --visited: #eef1f6;
+    --accent: #2f6fde;
+    --accent-soft: #dce8fd;
+    --left: #d9480f;
+    --right: #7048e8;
+    --ok: #2b8a3e;
+    --ok-soft: #d3f9d8;
+    --bad: #c92a2a;
+    --bad-soft: #ffe0e0;
+    --term: #e9e9ec;
+    --type: #0c8599;
+    --kwc: #0c8599; --str: #a6501a; --cmt: #868e96;
+    --out-bg: #ffffff; --out-ink: #1d1d1f; --out-line: #c9c9cf; --out-dim: #6b6b72;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141518; --panel: #1e1f23; --ink: #ececf0; --muted: #9b9ca5; --line: #5a5b63;
+      --node: #25262b; --visited: #2b2e36; --accent: #6ea0ff; --accent-soft: #1d3157;
+      --left: #ff8a50; --right: #a98bff; --ok: #69db7c; --ok-soft: #1c3a24;
+      --bad: #ff8787; --bad-soft: #4a1f22; --term: #2c2d33; --type: #3bc9db;
+      --kwc: #3bc9db; --str: #ffa94d; --cmt: #8a8f98;
+      --out-bg: #111111; --out-ink: #e6e6e6; --out-line: #2c2d33; --out-dim: #8a8a8a;
+      --shadow: 0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141518; --panel: #1e1f23; --ink: #ececf0; --muted: #9b9ca5; --line: #5a5b63;
+    --node: #25262b; --visited: #2b2e36; --accent: #6ea0ff; --accent-soft: #1d3157;
+    --left: #ff8a50; --right: #a98bff; --ok: #69db7c; --ok-soft: #1c3a24;
+    --bad: #ff8787; --bad-soft: #4a1f22; --term: #2c2d33; --type: #3bc9db;
+    --kwc: #3bc9db; --str: #ffa94d; --cmt: #8a8f98;
+    --out-bg: #111111; --out-ink: #e6e6e6; --out-line: #2c2d33; --out-dim: #8a8a8a;
+    --shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+  header { max-width: 1280px; margin: 0 auto; padding: 20px 16px 4px; }
+  h1 { font-size: 1.45rem; margin: 0 0 4px; letter-spacing: -.01em; }
+  header p { margin: 0; color: var(--muted); }
+
+  main {
+    max-width: 1280px; margin: 0 auto; padding: 12px 16px 32px;
+    display: grid; gap: 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: start;
+  }
+  @media (max-width: 920px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+  .card {
+    background: var(--panel); border-radius: 14px; box-shadow: var(--shadow);
+    padding: 16px; min-width: 0;
+  }
+  .card h2 {
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--muted); margin: 0 0 10px;
+  }
+  .side { display: grid; gap: 16px; min-width: 0; }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px; border: 1.5px solid var(--line);
+    background: var(--node); color: var(--ink); padding: 6px 12px;
+  }
+  button:hover { border-color: var(--accent); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  button:disabled { opacity: .4; cursor: default; border-color: var(--line); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .hint { color: var(--muted); font-size: .85rem; }
+  .note { font-size: .88rem; color: var(--muted); margin: 10px 0 0; }
+  kbd { font: 12px ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+  .theme-toggle { font: inherit; font-size: .85rem; line-height: 1.2; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+  .theme-toggle:hover { border-color: var(--ink); }
+  header .theme-toggle { float: right; margin: 0 0 8px 12px; }
+
+  /* ---------- code, stepped one line at a time ---------- */
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .tabs button.on { border-color: var(--accent); background: var(--accent-soft); font-weight: 600; }
+  .from { color: var(--muted); font-size: .85rem; margin: 0 0 10px; }
+  .codewrap { overflow-x: auto; border: 1px solid var(--out-line); border-radius: 10px; background: var(--out-bg); }
+  .code { margin: 0; padding: 8px 0; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--out-ink); min-width: max-content; }
+  .ln { display: block; padding: 0 14px 0 0; border-left: 4px solid transparent; transition: background .2s; }
+  .ln .no { display: inline-block; width: 2.6em; padding-right: .9em; text-align: right; color: var(--out-dim); user-select: none; }
+  .ln .mark { display: inline-block; width: 1.4em; text-align: center; color: var(--accent); font-weight: 700; }
+  .ln.cur { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+  .ln.skip { box-shadow: inset 0 0 0 2px var(--bad); background: var(--bad-soft); }
+  .ln.skip .mark { color: var(--bad); }
+  .code .k { color: var(--kwc); font-weight: 700; }
+  .code .s { color: var(--str); }
+  .code .c, .code .c .k, .code .c .s { color: var(--cmt); font-weight: 400; }
+
+  .stepctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .stepctl input[type=range] { flex: 1 1 8em; min-width: 6em; accent-color: var(--accent); }
+  .counter { color: var(--muted); font-size: .9rem; }
+  .runmsg { margin-top: 12px; border: 1px solid var(--out-line); border-radius: 10px; padding: 10px 14px; }
+  .runmsg .status { font-weight: 700; margin-bottom: 2px; }
+  .runmsg .status.bad { color: var(--bad); }
+  .runmsg #say { min-height: 4.5em; }
+  .runmsg b { color: var(--accent); }
+  .runmsg h2, .outbox h2 { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 6px; }
+  .outbox { margin-top: 12px; }
+  .outbox pre { margin: 0; min-height: 2.4em; font: 14px ui-monospace, Menlo, Consolas, monospace; background: var(--out-bg); color: var(--out-ink); border: 1px solid var(--out-line); border-radius: 8px; padding: 8px 12px; white-space: pre-wrap; }
+  .outbox pre .crash { color: var(--bad); font-weight: 700; }
+
+  /* ---------- memory: one box per call, one cell per variable ---------- */
+  .memhead { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+  .memhead label { font-size: .9rem; cursor: pointer; user-select: none; }
+  .memhead input { accent-color: var(--accent); }
+  .memwrap { position: relative; margin-top: 6px; }
+  .frames { display: grid; gap: 44px; }
+  .mframe { position: relative; border: 2px solid var(--line); border-radius: 12px; padding: 14px 14px 10px; background: var(--node); }
+  .mframe.call { border-color: var(--accent); }
+  .mframe .fh { position: absolute; top: -11px; left: 12px; padding: 0 6px; background: var(--node); font: 700 14px/20px ui-monospace, Menlo, Consolas, monospace; }
+  .mframe .fh .tag { font: 600 12px system-ui, sans-serif; color: var(--muted); margin-left: 4px; }
+  .mframe .none { color: var(--muted); font-size: .85rem; font-style: italic; padding: 8px 0; }
+  .cells { display: flex; flex-wrap: wrap; gap: 14px 56px; padding-top: 30px; }
+  .mv { width: 8.2em; display: flex; flex-direction: column; align-items: center; }
+  .mv .nm { font: 700 14px ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+  .mv .nm .ty { color: var(--type); font-weight: 700; }
+  .mv .box {
+    width: 100%; height: 52px; margin: 3px 0; border: 2px solid var(--line); border-radius: 8px;
+    display: grid; place-items: center; background: var(--panel);
+    font: 700 20px ui-monospace, Menlo, Consolas, monospace;
+    transition: background .3s, border-color .3s, box-shadow .3s;
+  }
+  .mv .box.ptr { font-size: 16px; }
+  .mv .box.garbage { color: var(--muted); border-style: dashed; }
+  .mv .box.null { color: var(--muted); font-size: 15px; }
+  .mv .box.read { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .mv .box.chg { border-color: var(--accent); background: var(--accent-soft); animation: pulse .9s ease-out; }
+  .mv .box.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+  .mv .ad { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+  .empty { color: var(--muted); font-style: italic; }
+
+  svg.wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .wire { fill: none; stroke: var(--muted); stroke-width: 2; marker-end: url(#wire-head); }
+  .wire.active { stroke: var(--accent); stroke-width: 3; marker-end: url(#wire-head-active); stroke-dasharray: 8 6; animation: flow .6s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -14; } }
+  #wire-head path { fill: var(--muted); }
+  #wire-head-active path { fill: var(--accent); }
+  .wires-off svg.wires { display: none; }
+
+  .legend2 { display: grid; gap: 8px; font-size: .9rem; }
+  .sw { display: inline-block; width: 26px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; border: 2px solid var(--line); background: var(--panel); }
+  .sw.garbage { border-style: dashed; }
+  .sw.read { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+  .sw.chg { border-color: var(--accent); background: var(--accent-soft); }
+  .swline { display: inline-block; width: 26px; height: 0; border-top: 3px dashed var(--accent); vertical-align: 4px; margin-right: 6px; }
+
+  /* ---------- structs: one box holding its members ---------- */
+  .mv.sv { width: fit-content; align-items: flex-start; max-width: 100%; }
+  .mv.pw { width: 10.5em; }
+  .mv .box.sbox {
+    height: auto; display: grid; grid-template-columns: auto auto; justify-content: start; gap: 10px 18px;
+    align-items: start; place-items: start; padding: 10px 12px; font: 14px ui-monospace, Menlo, Consolas, monospace; max-width: 100%;
+  }
+  .mem { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+  .mem.wide { grid-column: 1 / -1; align-items: flex-start; }
+  .mem .mn { font: 700 13px ui-monospace, Menlo, Consolas, monospace; white-space: nowrap; }
+  .mem .mn .ty { color: var(--type); }
+  .mem .mb {
+    min-width: 5.4em; height: 40px; margin: 2px 0; padding: 0 8px; border: 2px solid var(--line); border-radius: 7px;
+    display: grid; place-items: center; background: var(--panel); font: 700 17px ui-monospace, Menlo, Consolas, monospace;
+    transition: background .3s, border-color .3s, box-shadow .3s;
+  }
+  .mem .ex { font: 12px ui-monospace, Menlo, Consolas, monospace; color: var(--muted); }
+  .strip {
+    display: flex; flex-wrap: wrap; gap: 2px; margin: 2px 0; padding: 3px; border: 2px solid var(--line);
+    border-radius: 7px; background: var(--panel); transition: background .3s, border-color .3s, box-shadow .3s;
+  }
+  .strip span {
+    width: 22px; height: 25px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 3px;
+    font: 600 13px ui-monospace, Menlo, Consolas, monospace;
+  }
+  .strip span.nul { color: var(--muted); border-style: dashed; font-size: 10px; }
+  .strip span.sp { color: var(--muted); }
+  .strip span.more { border: none; width: auto; padding: 0 4px; color: var(--muted); font-weight: 400; }
+  .mem .mb.garbage, .strip.garbage { color: var(--muted); border-style: dashed; }
+  .mem .mb.read, .strip.read { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .mem .mb.chg, .strip.chg { border-color: var(--accent); background: var(--accent-soft); animation: pulse .9s ease-out; }
+  .mem .mb.bad, .strip.bad { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+  .ln.ok { box-shadow: inset 0 0 0 2px var(--ok); background: var(--ok-soft); }
+  .ln.ok .mark { color: var(--ok); }
+
+  /* ---------- quick check ---------- */
+  .quiz { display: grid; gap: 10px; }
+  .qrow { border: 1px solid var(--out-line); border-radius: 10px; padding: 8px 12px; }
+  .qtop { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+  .qtop code { font-size: 1.05rem; font-weight: 700; }
+  .qbtns { display: flex; gap: 6px; }
+  .qbtns button { padding: 3px 10px; font-size: .88rem; }
+  .qbtns button.pick-right { border-color: var(--ok); background: var(--ok-soft); }
+  .qbtns button.pick-wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .qfb { margin-top: 6px; font-size: .9rem; display: none; }
+  .qfb.show { display: block; }
+  .qfb .verdict { font-weight: 700; }
+  .qfb .verdict.right { color: var(--ok); }
+  .qfb .verdict.wrong { color: var(--bad); }
+  .qfb pre { margin: 6px 0 0; font: 13px ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; color: var(--bad); }
+</style>
+<body>
+<header>
+  <button type="button" class="theme-toggle" id="theme-toggle">☾ Dark</button>
+  <h1>Dot or Arrow: Reaching a Member Through a Pointer</h1>
+  <p>The pointer examples from the lecture slides, run one line at a time. <code>p</code> holds the address of <code>s1</code>; watch <code>p-&gt;gpa</code> follow that arrow to change a member of <code>s1</code>. Then test yourself on which operator to use.
+     Keys: <kbd>→</kbd>/<kbd>Space</kbd> next, <kbd>←</kbd> back.</p>
+</header>
+
+<main>
+  <section class="card" aria-label="Example code">
+    <div class="tabs" id="tabs"></div>
+    <p class="from" id="from"></p>
+    <div class="codewrap"><pre class="code" id="code"></pre></div>
+    <div class="stepctl">
+      <button type="button" id="first" title="First step">⏮ First</button>
+      <button type="button" id="back" title="Back (←)">◀ Back</button>
+      <button type="button" id="next" class="primary" title="Next (→ or Space)">Next ▶</button>
+      <button type="button" id="last" title="Last step">Last ⏭</button>
+      <input type="range" id="slider" min="0" value="0" aria-label="Step">
+      <span class="counter" id="counter"></span>
+    </div>
+    <div class="runmsg" aria-live="polite">
+      <h2>What's happening</h2>
+      <div class="status" id="status"></div>
+      <div id="say"></div>
+    </div>
+    <div class="outbox"><h2>Output</h2><pre id="out"></pre></div>
+  </section>
+
+  <div class="side">
+    <section class="card">
+      <div class="memhead">
+        <h2>Memory right now</h2>
+        <label><input type="checkbox" id="wires" checked> Show pointers as arrows</label>
+      </div>
+      <div class="memwrap" id="memwrap">
+        <div class="frames" id="frames"></div>
+        <svg class="wires" id="wiresvg" aria-hidden="true">
+          <defs>
+            <marker id="wire-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+            <marker id="wire-head-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z"/></marker>
+          </defs>
+          <g id="wirepaths"></g>
+        </svg>
+      </div>
+      <p class="note">Turn the arrows off to see what is really stored: <code>p</code>'s box holds nothing but a number, the address of <code>s1</code>. The arrow is a picture of where that number leads.</p>
+    </section>
+    <section class="card">
+      <h2>Quick check: <code>.</code> or <code>-&gt;</code>?</h2>
+      <p class="hint" style="margin:0 0 10px">With <code>struct Student s1;</code> and <code>struct Student *p = &amp;s1;</code>, will each expression compile?</p>
+      <div class="quiz" id="quiz"></div>
+    </section>
+
+    <section class="card">
+      <h2>Key</h2>
+      <div class="legend2">
+        <div><span class="sw"></span>a variable: its type and name above, its value inside, its address and size below. Each outlined group is one function call.</div>
+        <div><span class="sw"></span>a <b>struct</b> variable is one box with its members inside, in the order they are declared. Under each member is the expression that names it, such as <code>s1.gpa</code>.</div>
+        <div><span class="sw" style="border-style:dashed"></span><code>\0</code>: a character set to zero, the end of a string</div>
+        <div><span class="sw read"></span>read by the line that just ran</div>
+        <div><span class="sw chg"></span>changed by the line that just ran</div>
+        <div><span class="swline"></span>a pointer being followed by <code>-&gt;</code></div>
+      </div>
+      <p class="note">One rule decides which operator to use: if you have a <b>structure</b>, use <code>.</code> (<code>s1.gpa</code>); if you have a <b>pointer to a structure</b>, use <code>-&gt;</code> (<code>p-&gt;gpa</code>).</p>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  /* Records the program one line at a time. Each snapshot is taken just after its
+     line runs: every call's variables (a struct keeps its members inside it), which
+     boxes the line read or changed, which pointers it followed, and the output so far.
+     A member's key is "<frame>:<variable>.<member>". */
+  function makeTracer() {
+    const steps = [], frames = [];
+    let out = '', marks = {}, follow = [];
+    const key = name => {
+      for (let f = frames.length - 1; f >= 0; f--)
+        if (frames[f].vars.some(v => v.name === name)) return f + ':' + name;
+      throw new Error('no variable ' + name);
+    };
+    const cell = name => { const [f, n] = key(name).split(':'); return frames[f].vars.find(v => v.name === n); };
+    // "s1" or "s1.gpa" -> its key
+    const keyOf = path => { const [n, m] = path.split('.'); return key(n) + (m ? '.' + m : ''); };
+    const clone = v => Object.assign({}, v, v.members ? { members: v.members.map(m => Object.assign({}, m)) } : {});
+    const memberAt = k => {
+      const [f, rest] = k.split(':'), [n, m] = rest.split('.');
+      return frames[f].vars.find(v => v.name === n).members.find(x => x.name === m);
+    };
+    return {
+      steps,
+      snap(line, say, opt = {}) {
+        steps.push(Object.assign({
+          line, say, out, marks, follow,
+          frames: frames.map(f => ({ fn: f.fn, vars: f.vars.map(clone) })),
+        }, opt));
+        marks = {}; follow = [];
+      },
+      call(fn) { frames.push({ fn, vars: [] }); },
+      ret() { frames.pop(); },
+      // an ordinary variable (here: a pointer) in the current call
+      decl(type, name, addr, val = '?', size = '') {
+        frames[frames.length - 1].vars.push({ type, name, addr, val, ref: null, size });
+        marks[key(name)] = 'chg';
+      },
+      // a struct Student variable; vals = {name, id, gpa}
+      student(name, addr, vals, type = 'struct Student') {
+        frames[frames.length - 1].vars.push({
+          type, name, addr, size: '60 bytes', ref: null,
+          members: [
+            { type: 'char', name: 'name', len: 50, val: vals.name },
+            { type: 'int', name: 'id', val: vals.id },
+            { type: 'float', name: 'gpa', val: vals.gpa },
+          ],
+        });
+        marks[key(name)] = 'chg';
+      },
+      // store target's address in pointer name: name = &target
+      point(name, target) {
+        const v = cell(name);
+        v.val = cell(target).addr; v.ref = key(target);
+        marks[key(name)] = 'chg';
+      },
+      read(...paths) { paths.forEach(p => { const k = keyOf(p); marks[k] = marks[k] || 'read'; }); },
+      // s1.gpa = val
+      setm(path, val) { memberAt(keyOf(path)).val = val; marks[keyOf(path)] = 'chg'; },
+      // p->member: follow the pointer and read that member; returns the member's key
+      arrow(ptr, m) {
+        const v = cell(ptr), k = v.ref + '.' + m;
+        follow = follow.concat(key(ptr));
+        marks[key(ptr)] = marks[key(ptr)] || 'read';
+        marks[k] = marks[k] || 'read';
+        return k;
+      },
+      // p->member = val
+      arrowSet(ptr, m, val) { const k = this.arrow(ptr, m); memberAt(k).val = val; marks[k] = 'chg'; },
+      print(s) { out += s; },
+    };
+  }
+
+  const EXAMPLES = [
+    {
+      tab: 'Pointer to a struct',
+      from: 'From the slide "Pointers to Structures", with lines 16–19 added to change two more members.',
+      code: String.raw`struct Student {
+    char  name[50];
+    int   id;
+    float gpa;
+};
+
+int main() {
+    struct Student s1 = {"Grace Hopper", 12345, 3.9};
+    struct Student *p = &s1;   // p points to s1
+
+    p->gpa += 0.1;   // changes s1.gpa to 4.0
+
+    printf("%s, %.1f\n", p->name, p->gpa);
+    // prints: Grace Hopper, 4.0
+
+    p->id = 54321;   // changes s1.id
+    p->gpa = 3.5;    // changes s1.gpa again
+    printf("%d, %.1f\n", s1.id, s1.gpa);
+    // prints: 54321, 3.5
+}`,
+      run(T) {
+        T.call('main');
+        T.snap(7, 'The program starts by calling <code>main()</code>, which gets its own box.');
+        T.student('s1', '0x7ffd00', {name: 'Grace Hopper', id: 12345, gpa: '3.9'});
+        T.snap(8, 'Creates the structure <b>s1</b>, with its three members, at address <code>0x7ffd00</code>.');
+        T.decl('struct Student *', 'p', '0x7ffcf8', '?', '8 bytes');
+        T.point('p', 's1');
+        T.snap(9, 'Creates the pointer <b>p</b> and stores <code>&amp;s1</code> in it: s1\'s address, <code>0x7ffd00</code>. p is only 8 bytes; it holds an address, not a copy of the struct.');
+        T.arrowSet('p', 'gpa', '4.0');
+        T.snap(11, '<code>p-&gt;gpa</code> <b>follows</b> p to s1 and picks out its <code>gpa</code> member. Adding 0.1 turns 3.9 into 4.0. This line never names s1, yet <b>s1.gpa changed</b>.');
+        T.arrow('p', 'name');
+        T.arrow('p', 'gpa');
+        T.print('Grace Hopper, 4.0\n');
+        T.snap(13, '<code>p-&gt;name</code> and <code>p-&gt;gpa</code> both follow the arrow and read s1\'s members.');
+        T.arrowSet('p', 'id', 54321);
+        T.snap(16, '<code>p-&gt;id = 54321</code> follows p to s1 again, this time to its <code>id</code> member, and replaces 12345 with 54321.');
+        T.arrowSet('p', 'gpa', '3.5');
+        T.snap(17, '<code>p-&gt;gpa = 3.5</code> follows p to s1\'s <code>gpa</code> and replaces 4.0 with 3.5. Every change went through p; s1 was never named.');
+        T.read('s1.id', 's1.gpa');
+        T.print('54321, 3.5\n');
+        T.snap(18, 'Now read the members <b>directly</b>, with <code>s1.id</code> and <code>s1.gpa</code>: 54321 and 3.5. The changes made through p really are in s1, because p and s1 lead to the same box.');
+        T.ret();
+        T.snap(20, 'main() reaches its closing brace and the program ends. Try the <b>Same member, two ways</b> tab.', { done: true });
+      },
+    },
+    {
+      tab: 'Same member, two ways',
+      from: 'From the slide ". or ->?".',
+      code: String.raw`struct Student {
+    char  name[50];
+    int   id;
+    float gpa;
+};
+
+int main() {
+    struct Student s1 = {"Grace Hopper", 12345, 3.9};
+    struct Student *p = &s1;   // p points to s1
+
+    s1.gpa = 3.8;   // s1 is a structure
+    p->gpa = 3.2;   // p is a pointer to s1
+    printf("%.1f\n", s1.gpa);   // prints 3.2
+}`,
+      run(T) {
+        T.call('main');
+        T.snap(7, 'The program starts by calling <code>main()</code>, which gets its own box.');
+        T.student('s1', '0x7ffd00', {name: 'Grace Hopper', id: 12345, gpa: '3.9'});
+        T.snap(8, 'Creates the structure <b>s1</b>.');
+        T.decl('struct Student *', 'p', '0x7ffcf8', '?', '8 bytes');
+        T.point('p', 's1');
+        T.snap(9, 'Creates the pointer <b>p</b>, holding s1\'s address.');
+        T.setm('s1.gpa', '3.8');
+        T.snap(11, '<b>s1 is a structure</b>, so use the dot: <code>s1.gpa</code> names its gpa member directly. It is now 3.8.');
+        T.arrowSet('p', 'gpa', '3.2');
+        T.snap(12, '<b>p is a pointer</b>, so use the arrow: <code>p-&gt;gpa</code> follows p to s1 and stores 3.2 in the <b>same</b> gpa box, replacing the 3.8 that line 11 put there.');
+        T.read('s1.gpa');
+        T.print('3.2\n');
+        T.snap(13, '<code>s1.gpa</code> is 3.2: the last value stored, whichever operator stored it. <code>s1.gpa</code> and <code>p-&gt;gpa</code> are two names for one member.');
+        T.ret();
+        T.snap(14, 'main() reaches its closing brace and the program ends. Now try the quick check.', { done: true });
+      },
+    },
+  ];
+
+  let ex = null, steps = [], cur = 0;
+
+  // highlight one piece of plain code as HTML
+  function hl(text) {
+    let html = '', m, rest = text;
+    const re = /("(?:[^"\\]|\\.)*")|\b(int|void|return|if|else|NULL|float|char|struct|const)\b|(#include)/;
+    while ((m = rest.match(re))) {
+      html += esc(rest.slice(0, m.index));
+      html += m[1] ? `<span class="s">${esc(m[1])}</span>` : `<span class="k">${esc(m[0])}</span>`;
+      rest = rest.slice(m.index + m[0].length);
+    }
+    return html + esc(rest);
+  }
+  function renderLine(raw, no) {
+    const cut = raw.indexOf('//');
+    const code = cut < 0 ? hl(raw) : hl(raw.slice(0, cut)) + `<span class="c">${esc(raw.slice(cut))}</span>`;
+    return `<span class="ln" data-no="${no}"><span class="mark"></span><span class="no">${no}</span>${code}</span>`;
+  }
+
+  const SHOWN = 13;   // characters of a name drawn before the "…"
+  function memberHTML(x, k, vname, s) {
+    const mk = s.marks[k + '.' + x.name] || s.marks[k] || '';
+    const ex = esc(vname + '.' + x.name);
+    if (x.len) {
+      let cells = '';
+      for (let i = 0; i < SHOWN; i++) {
+        const c = x.val === '?' ? '?' : (i < x.val.length ? x.val[i] : null);
+        cells += c === null ? '<span class="nul">\\0</span>' : c === ' ' ? '<span class="sp">␣</span>' : `<span>${esc(c)}</span>`;
+      }
+      cells += '<span class="more">…</span>';
+      return `<div class="mem wide" data-key="${k}.${x.name}"><div class="mn"><span class="ty">char</span> ${x.name}[${x.len}]</div>` +
+             `<div class="strip ${mk} ${x.val === '?' ? 'garbage' : ''}">${cells}</div><div class="ex">${ex} · ${x.len} chars</div></div>`;
+    }
+    return `<div class="mem" data-key="${k}.${x.name}"><div class="mn"><span class="ty">${x.type}</span> ${x.name}</div>` +
+           `<div class="mb ${mk} ${x.val === '?' ? 'garbage' : ''}">${esc(x.val)}</div><div class="ex">${ex}</div></div>`;
+  }
+
+  function cellHTML(v, f, s) {
+    const k = f + ':' + v.name, m = s.marks[k] || '';
+    // "struct Student *p", not "struct Student * p"
+    const ty = v.type.endsWith('*') ? esc(v.type.slice(0, -1).trimEnd()) + ' *' : esc(v.type) + ' ';
+    const ad = esc(v.addr) + (v.size ? ' · ' + esc(v.size) : '');
+    if (v.members) {
+      return `<div class="mv sv" data-key="${k}"><div class="nm"><span class="ty">${ty}</span>${esc(v.name)}</div>` +
+             `<div class="box sbox">${v.members.map(x => memberHTML(x, k, v.name, s)).join('')}</div><div class="ad">${ad}</div></div>`;
+    }
+    const cls = [v.type.includes('*') ? 'ptr' : '', v.val === '?' ? 'garbage' : '', m].join(' ');
+    return `<div class="mv ${v.type.length > 6 ? 'pw' : ''}" data-key="${k}"><div class="nm"><span class="ty">${ty}</span>${esc(v.name)}</div>` +
+           `<div class="box ${cls}">${esc(v.val)}</div><div class="ad">${ad}</div></div>`;
+  }
+
+  function showStep() {
+    const s = steps[cur];
+    document.querySelectorAll('#code .ln').forEach(l => {
+      const no = +l.dataset.no;
+      const hit = s.range ? (no >= s.range[0] && no <= s.range[1]) : no === s.line;
+      const first = s.range ? no === s.range[0] : hit;
+      l.classList.toggle('cur', hit && !s.skip && !s.ok);
+      l.classList.toggle('skip', hit && !!s.skip);
+      l.classList.toggle('ok', hit && !!s.ok);
+      l.querySelector('.mark').textContent = hit && first ? (s.skip ? '✗' : s.ok ? '✓' : '➜') : '';
+    });
+    $('frames').innerHTML = s.frames.map((f, i, all) => {
+      const last = i === all.length - 1;
+      const wait = last ? '' : `<span class="tag">paused until ${esc(all[i + 1].fn)}() returns</span>`;
+      const body = f.vars.length ? `<div class="cells">${f.vars.map(v => cellHTML(v, i, s)).join('')}</div>` : `<div class="none">no variables yet</div>`;
+      return `<div class="mframe ${last ? 'call' : ''}"><div class="fh">${esc(f.fn)}()${wait}</div>${body}</div>`;
+    }).join('') || `<span class="empty">${s.gone || (s.line === null ? 'nothing yet: the program hasn\'t started' : 'nothing: the program has ended')}</span>`;
+    drawWires();
+    const st = $('status');
+    st.classList.toggle('bad', !!s.bad);
+    st.textContent = s.status || (s.line === null ? 'Ready to run'
+      : s.done ? `Line ${s.line} ran · the program has finished`
+      : `Line ${s.line} just ran`);
+    $('say').innerHTML = s.say;
+    // a leading \0 marks text the program didn't print itself (a compiler message)
+    $('out').innerHTML = esc(s.out).replace(/\u0000([^\n]*)/g, '<span class="crash">$1</span>');
+    $('counter').textContent = `Step ${cur + 1} of ${steps.length}`;
+    $('slider').value = cur;
+    $('first').disabled = $('back').disabled = cur === 0;
+    $('next').disabled = $('last').disabled = cur === steps.length - 1;
+  }
+
+  /* An arrow from each pointer's box to the struct it points to. Boxes side by side get
+     an arc over the top; a box in another call gets a curve between the two rows. */
+  function drawWires() {
+    const svg = $('wiresvg');
+    if (!svg) return;
+    const s = steps[cur], wrap = $('memwrap');
+    const W = wrap.getBoundingClientRect();
+    svg.setAttribute('width', W.width);
+    svg.setAttribute('height', W.height);
+    const box = k => { const e = wrap.querySelector(`[data-key="${k}"] .box`); if (!e) return null; const r = e.getBoundingClientRect(); return { l: r.left - W.left, r: r.right - W.left, t: r.top - W.top, b: r.bottom - W.top, w: r.width }; };
+    let paths = '';
+    s.frames.forEach((f, i) => f.vars.forEach(v => {
+      if (!v.ref) return;
+      const k = i + ':' + v.name, a = box(k), b = box(v.ref);
+      if (!a || !b) return;
+      const cls = s.follow.includes(k) ? 'wire active' : 'wire';
+      // leave from the side of the pointer's box, so the arrow never crosses its label
+      const my = (a.t + a.b) / 2, ex = b.l + Math.min(b.w * 0.7, b.w - 30);
+      let d;
+      if (my > b.t + 6 && my < b.b - 6 && (b.r < a.l || b.l > a.r)) {
+        // side by side: a straight arrow across the gap
+        d = b.r < a.l ? `M${a.l},${my} L${b.r + 2},${my}` : `M${a.r},${my} L${b.l - 2},${my}`;
+      } else if (b.t < a.t) {
+        d = `M${a.r},${my} C${a.r + 70},${my} ${ex},${b.b + 70} ${ex},${b.b + 2}`;
+      } else {
+        d = `M${a.r},${my} C${a.r + 70},${my} ${ex},${b.t - 70} ${ex},${b.t - 2}`;
+      }
+      paths += `<path class="${cls}" d="${d}"/>`;
+    }));
+    $('wirepaths').innerHTML = paths;
+  }
+
+  function go(k) { cur = Math.max(0, Math.min(steps.length - 1, k)); showStep(); }
+
+  function load(k) {
+    ex = EXAMPLES[k];
+    document.querySelectorAll('#tabs button').forEach((b, j) => b.classList.toggle('on', j === k));
+    $('from').textContent = ex.from;
+    $('code').innerHTML = ex.code.split('\n').map((l, j) => renderLine(l, j + 1)).join('');
+    const T = makeTracer();
+    T.snap(null, ex.intro || 'Press <b>Next</b> to run the code one line at a time. The highlighted line is the one that just ran.');
+    ex.run(T);
+    steps = T.steps;
+    $('slider').max = steps.length - 1;
+    go(0);
+  }
+
+  $('tabs').innerHTML = EXAMPLES.map(e => `<button type="button">${esc(e.tab)}</button>`).join('');
+  document.querySelectorAll('#tabs button').forEach((b, k) => b.onclick = () => { load(k); b.blur(); });
+  $('first').onclick = () => go(0);
+  $('back').onclick = () => go(cur - 1);
+  $('next').onclick = () => go(cur + 1);
+  $('last').onclick = () => go(steps.length - 1);
+  $('slider').oninput = e => go(+e.target.value);
+  if ($('wires')) $('wires').onchange = e => { $('memwrap').classList.toggle('wires-off', !e.target.checked); e.target.blur(); };
+  window.addEventListener('resize', drawWires);
+  document.addEventListener('keydown', e => {
+    if (['INPUT', 'SELECT', 'TEXTAREA', 'BUTTON'].includes(e.target.tagName) && e.key === ' ') return;
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(cur - 1); }
+  });
+  
+  const QUIZ = [
+    { e: 's1.gpa', ok: true, why: 's1 is a structure, so use the dot.' },
+    { e: 'p->gpa', ok: true, why: 'p is a pointer to a structure, so use the arrow. It reaches the same box as <code>s1.gpa</code>.' },
+    { e: 'p.gpa', ok: false, why: 'p is a pointer, not a structure, so it has no members of its own. Use <code>p-&gt;gpa</code>.', gcc: "error: 'p' is a pointer; did you mean to use '->'?" },
+    { e: 's1->gpa', ok: false, why: 's1 is a structure, not a pointer, so there is nothing to follow. Use <code>s1.gpa</code>.', gcc: "error: invalid type argument of '->' (have 'struct Student')" },
+    { e: 'p->name', ok: true, why: 'Any member works the same way: p is a pointer, so use the arrow.' },
+  ];
+  $('quiz').innerHTML = QUIZ.map((q, i) => `<div class="qrow"><div class="qtop"><code>${esc(q.e)}</code>` +
+    `<span class="qbtns"><button type="button" data-q="${i}" data-a="1">Compiles</button><button type="button" data-q="${i}" data-a="0">Won't compile</button></span></div>` +
+    `<div class="qfb" id="qfb${i}"></div></div>`).join('');
+  document.querySelectorAll('#quiz button').forEach(b => b.onclick = () => {
+    const q = QUIZ[+b.dataset.q], said = b.dataset.a === '1', right = said === q.ok;
+    b.parentNode.querySelectorAll('button').forEach(x => x.classList.remove('pick-right', 'pick-wrong'));
+    b.classList.add(right ? 'pick-right' : 'pick-wrong');
+    const fb = $('qfb' + b.dataset.q);
+    fb.innerHTML = `<span class="verdict ${right ? 'right' : 'wrong'}">${right ? 'Right' : 'Not quite'}: it ${q.ok ? 'compiles' : 'won\'t compile'}.</span> ${q.why}` +
+      (q.gcc ? `<pre>${esc(q.gcc)}</pre>` : '');
+    fb.classList.add('show');
+    b.blur();
+  });
+
+  load(0);
+})();
+</script>
+<script>
+  // light/dark toggle: an explicit choice wins over the system setting
+  (function () {
+    var b = document.getElementById('theme-toggle'), r = document.documentElement;
+    function current() {
+      var t = r.getAttribute('data-theme');
+      return t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+    function show() {
+      var dark = current() === 'dark';
+      b.textContent = dark ? '☀ Light' : '☾ Dark';
+      b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    b.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      r.setAttribute('data-theme', next);
+      try { localStorage.setItem('cpsc100-theme', next); } catch (e) {}
+      show();
+      b.blur();   // so Space goes back to the demo's "next step"
+    });
+    show();
+  })();
+</script>
+</body>
+</html>

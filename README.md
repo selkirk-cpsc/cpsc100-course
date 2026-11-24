@@ -23,6 +23,7 @@ Each week's lecture written out as a chapter you can read top to bottom, with th
 | 9 | [Pointer Fundamentals](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture09/) |
 | 10 | [Pointers and Functions](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture10/) |
 | 11 | [Midterm 2 Review](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture11/) |
+| 12 | [Structs; Grouping Related Data](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture12/) |
 
 ## Interactive Demos
 
@@ -84,6 +85,14 @@ Each demo steps through a flow diagram one box at a time. As you follow the arro
 | [Arrays to Functions](https://selkirk-cpsc.github.io/cpsc100-course/demos/array-functions/) | Pass `nums` to `square_elements()` and watch `arr` get one address, not a copy of the array, so every `arr[i]` lands in `main()`'s boxes. Then see why `sizeof(arr)` inside a function measures only the pointer: 8 bytes, not 20. |
 | [Read-Only Strings](https://selkirk-cpsc.github.io/cpsc100-course/demos/read-only-strings/) | Run `make_upper()` on a `char` array, which gets its own copy of the letters, then on the literal `"turing"`, whose letters are in read-only memory: the first write crashes the program. `greet(const char *name)` shows that reading a literal is safe, and that gcc won't build a `greet()` that tries to change it. |
 | [Returning Multiple Values](https://selkirk-cpsc.github.io/cpsc100-course/demos/multiple-results/) | Step through `sum_diff()` and `min_max()`. `main()`'s result variables start as garbage, then the function fills them in through pointers: one call, two results, and no `return` value. |
+
+### Week 12: Structs
+
+| Demo | What it shows |
+|---|---|
+| [Inside a Struct: Members and Initialization](https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-members/) | Watch one variable, `s1`, hold three members, from a plain initializer list and from designated initializers. Members you leave out are set to zero, so a `char` array becomes the empty string `""`. |
+| [Dot or Arrow?](https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-arrow/) | `p` holds the address of `s1`; watch `p->gpa` follow that arrow and change a member of `s1`. Then a quick check: which of `s1.gpa`, `p->gpa`, `p.gpa` and `s1->gpa` compile? |
+| [Structs and Functions: Copy or Address?](https://selkirk-cpsc.github.io/cpsc100-course/demos/struct-functions/) | `print_student(s1)` copies all 60 bytes of the structure; the same function written with a pointer is handed only an 8-byte address. `curve_gpa(&s1)` uses that address to change `s1` itself, and a `const` pointer can read but not change. |
 
 ### Other Topics
 
