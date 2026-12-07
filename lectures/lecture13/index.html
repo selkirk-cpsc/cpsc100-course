@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encapsulation in C · CPSC 100 Notes</title>
+<style>
+  :root {
+    --bg: #f6f6f3;
+    --panel: #ffffff;
+    --ink: #1d1d1f;
+    --muted: #6b6b72;
+    --line: #d6d6db;
+    --accent: #2f6fde;
+    --accent-soft: #dce8fd;
+    --alert: #911a28;
+    --code-bg: #f1f1ee;
+    --tok-kw: #7048e8; --tok-type: #0e7178; --tok-num: #b35a00;
+    --tok-str: #2b8a3e; --tok-com: #8a8a93; --tok-pre: #c2255c; --tok-fn: #1c4fb8;
+    --term-bg: #ffffff; --term-ink: #1d1d1f; --term-line: #c9c9cf; --term-in: #1a7f37;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141518; --panel: #1e1f23; --ink: #ececf0; --muted: #9b9ca5;
+      --line: #3a3b42; --accent: #6ea0ff; --accent-soft: #1d3157; --alert: #ff8f9c;
+      --code-bg: #25262b;
+      --tok-kw: #b197fc; --tok-type: #3bc9db; --tok-num: #ffa94d;
+      --tok-str: #69db7c; --tok-com: #868e96; --tok-pre: #f783ac; --tok-fn: #74c0fc;
+      --term-bg: #1d1f23; --term-ink: #e6e6e9; --term-line: #33363d; --term-in: #7ee787;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #141518; --panel: #1e1f23; --ink: #ececf0; --muted: #9b9ca5;
+    --line: #3a3b42; --accent: #6ea0ff; --accent-soft: #1d3157; --alert: #ff8f9c;
+    --code-bg: #25262b;
+    --tok-kw: #b197fc; --tok-type: #3bc9db; --tok-num: #ffa94d;
+    --tok-str: #69db7c; --tok-com: #868e96; --tok-pre: #f783ac; --tok-fn: #74c0fc;
+    --term-bg: #1d1f23; --term-ink: #e6e6e9; --term-line: #33363d; --term-in: #7ee787;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 17px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .9em; }
+
+  .topbar { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .topbar .in { max-width: 820px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; }
+  .topbar a { text-decoration: none; font-weight: 600; }
+  .topbar .crumb { color: var(--muted); font-size: .9rem; }
+
+  main { max-width: 820px; margin: 0 auto; padding: 8px 16px 48px; }
+  header.title { margin: 28px 0 8px; }
+  header.title .week { color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; font-size: .85rem; }
+  header.title h1 { margin: 4px 0 0; font-size: 2.1rem; line-height: 1.2; }
+
+  nav#TOC { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 18px; margin: 20px 0 8px; }
+  nav#TOC::before { content: "In this chapter"; display: block; font-weight: 700; margin-bottom: 4px; }
+  nav#TOC ul { margin: 0; padding-left: 1.2em; }
+
+  h2 { font-size: 1.6rem; margin: 2.4em 0 .4em; padding-bottom: .2em; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.2rem; margin: 1.8em 0 .3em; }
+  p, li { max-width: 72ch; }
+  li { margin: .2em 0; }
+  li > p { margin: 0; }
+  .alert { color: var(--alert); font-weight: 600; }
+  :not(pre) > code { background: var(--code-bg); padding: .08em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+  math[display="block"] { overflow-x: auto; max-width: 100%; }
+
+  div.sourceCode { background: var(--code-bg); border: 1px solid var(--line); border-radius: 8px; margin: 1em 0; overflow-x: auto; }
+  pre.sourceCode { margin: 0; padding: 12px 14px; line-height: 1.5; }
+  /* program output and shell sessions (minted text blocks) */
+  pre:not(.sourceCode) { background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto; line-height: 1.5; }
+  /* sample runs of a program (make_notes.py compiles and runs it): a terminal
+     box in the page's theme, with what the user typed highlighted in green */
+  .runoutput { margin: -.3em 0 1.2em; }
+  .run-label { color: var(--muted); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin: .7em 0 .25em; }
+  pre.terminal { background: var(--term-bg); color: var(--term-ink); border: 1px solid var(--term-line); border-radius: 8px; padding: 10px 14px; margin: 0 0 .5em; overflow-x: auto; line-height: 1.5; }
+  pre.terminal .in { color: var(--term-in); font-weight: 700; }
+  .run-label .run-setup { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  pre.numberSource code > span { position: relative; left: -4em; }
+  pre.numberSource { margin-left: 3em; border-left: 1px solid var(--line); padding-left: 4px; }
+  pre.numberSource code > span > a:first-child::before {
+    content: counter(source-line); counter-increment: source-line; position: relative; left: -1em;
+    text-align: right; vertical-align: baseline; display: inline-block; width: 4em; color: var(--tok-com);
+  }
+  pre.numberSource code { counter-reset: source-line 0; }
+  pre > code.sourceCode > span { display: inline-block; line-height: 1.5; }
+  code.sourceCode > span > a:first-child { text-decoration: none; }
+  code span.kw, code span.cf { color: var(--tok-kw); font-weight: 600; }
+  code span.dt { color: var(--tok-type); }
+  code span.dv, code span.fl, code span.bn, code span.cn { color: var(--tok-num); }
+  code span.st, code span.ch, code span.sc, code span.ss, code span.vs { color: var(--tok-str); }
+  code span.co, code span.cv, code span.do, code span.an { color: var(--tok-com); font-style: italic; }
+  code span.pp, code span.im { color: var(--tok-pre); }
+  code span.fu, code span.bu { color: var(--tok-fn); }
+
+  img { max-width: 100%; height: auto; }
+  img.diagram { background: #fff; border-radius: 8px; padding: 8px; display: block; margin: 0 auto; }
+  /* PNGs are drawings (some with transparent backgrounds): same white card, so dark lines stay visible in dark mode */
+  img[src*=".png"] { background: #fff; border-radius: 8px; padding: 8px; }
+  .center, figure { text-align: center; }
+  figure { margin: 1em 0; }
+  figcaption { color: var(--muted); font-size: .9rem; }
+  .credit { text-align: center; color: var(--muted); font-size: .78rem; margin-top: -.6em; }
+  .credit p { max-width: none; }
+
+  /* slide columns: a figure keeps its natural width and the other column
+     fills the rest; when both can't fit, they stack (see notes.lua) */
+  .columns { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  .columns > .column { flex: 1 1 280px; min-width: 0; }
+  .columns > .column.figure-col { flex: 0 1 auto; max-width: 100%; margin: 0 auto; }
+  .columns > .column.figure-col img:not(.diagram) { width: 320px; }
+
+  .multicol ul { columns: 4 8em; list-style: none; padding-left: 0; }
+
+  .callout { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 4px 16px; margin: 1em 0; }
+  .tryit { background: var(--accent-soft); border-radius: 10px; padding: 6px 18px; margin: 1.2em 0; }
+  .tryit .center { text-align: left; }
+  a.demo-link { display: inline-block; background: var(--accent); color: var(--bg); padding: 6px 14px; border-radius: 8px; text-decoration: none; }
+  a.demo-link code { background: none; color: inherit; }
+
+  table { border-collapse: collapse; margin: 1em auto; display: block; overflow-x: auto; max-width: 100%; width: fit-content; }
+  th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--panel); }
+
+  .pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .pager a { text-decoration: none; max-width: 48%; }
+  .pager .label { display: block; color: var(--muted); font-size: .85rem; }
+  .pager .next { margin-left: auto; text-align: right; }
+  .pager.top { margin-top: 16px; padding: 0 0 12px; border-top: none; border-bottom: 1px solid var(--line); font-size: .95rem; }
+  .pager.top + header.title { margin-top: 18px; }
+  .theme-toggle { font: inherit; font-size: .85rem; line-height: 1.2; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
+  .theme-toggle:hover { border-color: var(--ink); }
+  .topbar .theme-toggle { margin-left: auto; }
+  .topbar .print-btn + .theme-toggle { margin-left: 0; }
+  .topbar a { white-space: nowrap; }
+  @media (max-width: 480px) { .topbar .in:has(.print-btn) .crumb { display: none; } }
+
+  /* printing (the Print / PDF button, or the browser's own Print): light colours
+     on white, no site navigation, code wrapped instead of scrolling, and
+     headings, figures and code kept off page breaks where they fit */
+  @media print {
+    :root:not([data-print]), :root[data-theme] {   /* outranks the dark-mode rules */
+      --bg: #ffffff; --panel: #ffffff; --ink: #1d1d1f; --muted: #6b6b72;
+      --line: #d6d6db; --accent: #2f6fde; --accent-soft: #eef3fd; --alert: #911a28;
+      --code-bg: #f6f6f3;
+      --tok-kw: #7048e8; --tok-type: #0e7178; --tok-num: #b35a00;
+      --tok-str: #2b8a3e; --tok-com: #8a8a93; --tok-pre: #c2255c; --tok-fn: #1c4fb8;
+      --term-bg: #ffffff; --term-ink: #1d1d1f; --term-line: #c9c9cf; --term-in: #1a7f37;
+    }
+    @page { margin: 15mm 14mm; }
+    body { background: #fff; font-size: 11pt; line-height: 1.5; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .topbar, .pager, .theme-toggle, .print-btn { display: none !important; }
+    main { max-width: none; padding: 0; }
+    header.title { margin-top: 0; }
+    h1, h2, h3, h4, .run-label, .label { break-after: avoid; page-break-after: avoid; }
+    figure, img, svg, .columns, .callout, .tryit, table, nav#TOC,
+    div.sourceCode, pre, .runoutput { break-inside: avoid; page-break-inside: avoid; }
+    div.sourceCode, pre, pre.terminal, table, .animation { overflow: visible !important; }
+    pre, pre code, pre.terminal { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+    pre > code.sourceCode > span { display: inline; }
+    a { text-decoration: none; }
+  }
+</style>
+<script>
+  // apply a saved light/dark choice before the page draws (no flash)
+  try { var t = localStorage.getItem('cpsc100-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <a href="../../">CPSC 100</a>
+  <span class="crumb">Lecture notes</span>
+  <button type="button" class="theme-toggle print-btn" onclick="window.print()" title="Print this page, or choose Save as PDF in the print dialog">⎙ Print / PDF</button>
+  <button type="button" class="theme-toggle" id="theme-toggle">☾ Dark</button>
+</div></div>
+<main>
+<nav class="pager top" aria-label="Previous and next lecture">
+<a class="prev" href="../lecture12/"><span class="label">← Previous</span>Week
+12: Structs; Grouping Related Data</a>
+<a class="next" href="../lecture14/"><span class="label">Next →</span>Week
+14: Final Review</a>
+</nav>
+<header class="title">
+<div class="week">Week 13</div>
+<h1>Encapsulation in C</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#one-big-file" id="toc-one-big-file">One Big File</a></li>
+<li><a href="#encapsulation-and-modularity"
+id="toc-encapsulation-and-modularity">Encapsulation and
+Modularity</a></li>
+<li><a href="#the-student-module" id="toc-the-student-module">The
+<code>Student</code> Module</a></li>
+<li><a href="#course-retrospective" id="toc-course-retrospective">Course
+Retrospective</a></li>
+<li><a href="#capstone-orientation"
+id="toc-capstone-orientation">Capstone Orientation</a></li>
+</ul>
+</nav>
+<section id="one-big-file" class="level2">
+<h2>One Big File</h2>
+<section id="everything-in-main.c" class="level3">
+<h3>Everything in <code>main.c</code></h3>
+<p>So far, every program we’ve written lives in a single <code
+class="sourceCode c"><span class="op">.</span>c</code> file: types,
+helper functions, and <code
+class="sourceCode c">main<span class="op">()</span></code> all
+together.</p>
+<p>That works fine for a 100-line program. But as a program grows:</p>
+<ul>
+<li><p>Unrelated pieces of code become <strong>entangled</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+a change to how a <code class="sourceCode c">Student</code> is stored
+can ripple into code that has nothing to do with students.</p></li>
+<li><p>It becomes hard to tell <strong>what a function is allowed to
+touch</strong> versus what it merely happens to touch.</p></li>
+<li><p>Reusing your <code class="sourceCode c">Student</code> code in a
+different program means copy-pasting it and hoping nothing else came
+along with it.</p></li>
+</ul>
+<p>We need a way to draw <strong>boundaries</strong> inside a
+program.</p>
+</section>
+<section id="youve-used-a-header-since-week-1" class="level3">
+<h3>You’ve Used a Header Since Week 1</h3>
+<p>Every program this term started with:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span></code></pre></div>
+<p><code class="sourceCode c">stdio<span class="op">.</span>h</code> is
+a <strong>header file</strong>. Inside it are
+<strong>prototypes</strong> like these (simplified):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>   printf<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>format<span class="op">,</span> <span class="op">...);</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">FILE</span> <span class="op">*</span>fopen<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>filename<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>mode<span class="op">);</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>   fclose<span class="op">(</span><span class="dt">FILE</span> <span class="op">*</span>fp<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><p>Recall Week 8: a prototype tells the compiler a function’s name,
+parameters, and return type, so you can call it before its body
+appears.</p></li>
+<li><p><code>#include</code> <strong>copies the header’s text</strong>
+into your file before compiling; you get every prototype without typing
+them yourself.</p></li>
+<li><p>The <strong>bodies</strong> of <code
+class="sourceCode c">printf<span class="op">()</span></code> and friends
+are not in the header; they’re already compiled into the C library, and
+<code class="sourceCode c">gcc</code> adds them to your program for
+you.</p></li>
+</ul>
+</section>
+<section id="what-is-a-public-interface" class="level3">
+<h3>What Is a Public Interface?</h3>
+<p>A header’s contents are a <strong>public interface</strong>:
+everything you need to <strong>use</strong> some functions, and nothing
+about <strong>how</strong> they work:</p>
+<ul>
+<li><p>function <strong>prototypes</strong>: names, parameters, return
+types</p></li>
+<li><p>the <strong>types</strong> and <strong>constants</strong> those
+functions use</p></li>
+</ul>
+<p>Code that uses an interface is its <strong>client</strong>. Your
+programs are clients of <code
+class="sourceCode c">stdio<span class="op">.</span>h</code>: all you
+ever needed from <code
+class="sourceCode c">printf<span class="op">()</span></code> was</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> printf<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>format<span class="op">,</span> <span class="op">...);</span></span></code></pre></div>
+<ul>
+<li><p>You’ve never seen the body of <code
+class="sourceCode c">printf<span class="op">()</span></code>, and you
+didn’t need to.</p></li>
+<li><p>If the C library rewrote that body tomorrow, your programs would
+still work, as long as the prototype stayed the same.</p></li>
+</ul>
+</section>
+<section id="using-an-interface-fopen" class="level3">
+<h3>Using an Interface: <code>fopen()</code></h3>
+<p>From <code
+class="sourceCode c">stdio<span class="op">.</span>h</code>’s interface
+(recall Tutorial 12):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">FILE</span> <span class="op">*</span>fopen<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>filename<span class="op">,</span> <span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>mode<span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span>   fclose<span class="op">(</span><span class="dt">FILE</span> <span class="op">*</span>fp<span class="op">);</span></span></code></pre></div>
+<p>Using it means calling only those functions:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">FILE</span> <span class="op">*</span>fp <span class="op">=</span> fopen<span class="op">(</span><span class="st">&quot;students.txt&quot;</span><span class="op">,</span> <span class="st">&quot;r&quot;</span><span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>fp <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span> <span class="op">}</span>   <span class="co">// fopen() failed</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// ... read with fscanf(fp, ...) ...</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>fclose<span class="op">(</span>fp<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><p>You hold a <code
+class="sourceCode c"><span class="dt">FILE</span> <span class="op">*</span></code>,
+but you’ve never looked inside a <code
+class="sourceCode c"><span class="dt">FILE</span></code>; you just pass
+the pointer back to <code
+class="sourceCode c">stdio<span class="op">.</span>h</code>’s
+functions.</p></li>
+<li><p>This week, we build the same thing ourselves: a <code
+class="sourceCode c">Student <span class="op">*</span></code> that
+clients use only through <code
+class="sourceCode c">student<span class="op">.</span>h</code>.</p></li>
+</ul>
+</section>
+<section id="writing-your-own-header" class="level3">
+<h3>Writing Your Own Header</h3>
+<p>You can do the same thing for your own functions: put their
+prototypes in a <code
+class="sourceCode c"><span class="op">.</span>h</code> file and
+<code>#include</code> it.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span><span class="pp">     </span><span class="co">// a library header</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;student.h&quot;</span><span class="pp">   </span><span class="co">// your own header</span></span></code></pre></div>
+<ul>
+<li><p><strong><code
+class="sourceCode c"><span class="op">&lt;</span> <span class="op">&gt;</span></code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+look in the system’s folders, where the C library’s headers
+live.</p></li>
+<li><p><strong><code
+class="sourceCode c"><span class="st">&quot; &quot;</span></code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+look in the same folder as your <code
+class="sourceCode c"><span class="op">.</span>c</code> file
+first.</p></li>
+</ul>
+<p>Either way, the result is the same: the header’s prototypes are
+pasted in, and the compiler now knows those functions exist.</p>
+<p>Like <code
+class="sourceCode c">stdio<span class="op">.</span>h</code>, your header
+holds the <strong>prototypes</strong>; the <strong>bodies</strong> go in
+a matching <code class="sourceCode c"><span class="op">.</span>c</code>
+file.</p>
+</section>
+<section id="cs-mechanism-.h-and-.c" class="level3">
+<h3>C’s Mechanism: <code>.h</code> and <code>.c</code></h3>
+<p>A header and its matching <code
+class="sourceCode c"><span class="op">.</span>c</code> file together
+make a <strong>module</strong>: a small, self-contained piece of a
+program. The two files have different jobs:</p>
+<ul>
+<li><p><strong><code
+class="sourceCode c">module<span class="op">.</span>h</code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+the <strong>public interface</strong>: type definitions and function
+<strong>prototypes</strong> the client is allowed to use.</p></li>
+<li><p><strong><code
+class="sourceCode c">module<span class="op">.</span>c</code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+the <strong>implementation</strong>: the full definitions and function
+bodies.</p></li>
+</ul>
+<p>The client <code>#include</code>s the header and never needs to read
+the <code class="sourceCode c"><span class="op">.</span>c</code>
+file:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;student.h&quot;</span><span class="pp">   </span><span class="co">// interface only</span></span></code></pre></div>
+</section>
+<section id="picturing-the-files" class="level3">
+<h3>Picturing the Files</h3>
+<p><img src="fig01.svg?v=d356a473" alt="Three files. student.h, the public interface, holds only prototypes: make_student, print_student and get_gpa. main.c (the client) and student.c (hidden; it defines struct Student and the function bodies) both #include student.h. The two .c files are never included in each other." class="diagram" loading="lazy"
+width="600" /></p>
+<ul>
+<li><p><code class="sourceCode c">main<span class="op">.</span>c</code>
+includes the header to <strong>call</strong> the functions.</p></li>
+<li><p><code
+class="sourceCode c">student<span class="op">.</span>c</code> includes
+it too, then <strong>defines</strong> them.</p></li>
+<li><p>The two <code
+class="sourceCode c"><span class="op">.</span>c</code> files only meet
+through <code
+class="sourceCode c">student<span class="op">.</span>h</code>.</p></li>
+</ul>
+</section>
+</section>
+<section id="encapsulation-and-modularity" class="level2">
+<h2>Encapsulation and Modularity</h2>
+<section id="object-oriented-programming-oop" class="level3">
+<h3>Object-Oriented Programming (OOP)</h3>
+<p>Some languages (e.g., Java, C++, Python) use a style called</p>
+<div class="center">
+<p><strong>Object-Oriented Programming (OOP)</strong>.</p>
+</div>
+<p><strong>Basic idea:</strong> Combine <strong>data</strong> and the
+<strong>functions</strong> that work on that data into a single
+conceptual unit (an “object”).</p>
+<p>Why?</p>
+<ul>
+<li><p>improves <strong>organization</strong> of large programs</p></li>
+<li><p>supports <strong>encapsulation</strong>: hiding details behind a
+clean interface</p></li>
+<li><p>increases <strong>modularity</strong>: parts of the program can
+be changed independently</p></li>
+</ul>
+</section>
+<section id="picturing-an-object" class="level3">
+<h3>Picturing an Object</h3>
+<p><img src="fig02.svg?v=b8d5b10c" alt="A Student object drawn as one unit: its data (name, id, gpa) is a hidden core, wrapped by its public functions print_student, get_gpa and update_gpa. Client code calls the functions; a direct path from the client to the data is crossed out: no direct access to the data." class="diagram" loading="lazy"
+width="457" /></p>
+<ul>
+<li><p>The object bundles its <strong>data</strong> with the
+<strong>functions</strong> that work on it.</p></li>
+<li><p>Code outside the object uses it only by calling those
+functions.</p></li>
+<li><p>The data stays inside; that is
+<strong>encapsulation</strong>.</p></li>
+</ul>
+</section>
+<section id="encapsulation-and-modularity-a-bridge-toward-oop"
+class="level3">
+<h3>Encapsulation and Modularity<br />
+(A Bridge Toward OOP)</h3>
+<p>C is <strong>not</strong> an object-oriented language, but it still
+supports two core design principles used in OOP:
+<strong>encapsulation</strong> and <strong>modularity</strong>.<br />
+Using <code>Structures</code> and <code>Functions</code> we can design
+our programs to fit a basic OOP style of programming by:</p>
+<ul>
+<li><p>grouping related data into a <code>structure</code>,</p></li>
+<li><p>using <code
+class="sourceCode c"><span class="kw">typedef</span></code> to
+encapsulate our <code>data structure</code> into an
+<code>abstract data type</code>,</p></li>
+<li><p>writing <strong>functions</strong> to operate on that
+structure,</p></li>
+<li><p>and hiding internal details behind a <strong>public
+interface</strong> (header files)</p></li>
+</ul>
+<p>This style of programming is referred to as
+<strong>encapsulation</strong> and <strong>modularity</strong>.</p>
+</section>
+<section id="picturing-it-in-c" class="level3">
+<h3>Picturing It in C</h3>
+<p><img src="fig03.svg?v=3d0fd1d1" alt="Student as an abstract data type in C. student.h holds the public prototypes print_student, get_gpa and update_gpa; student.c holds the hidden function bodies and struct Student with name, id and gpa. Client code calls the prototypes, which lead to the bodies, which use the struct. Badges 1 to 4 mark the struct, the type&#x27;s name, the bodies and the header, matching the bullets." class="diagram" loading="lazy"
+width="600" /></p>
+<ol>
+<li><p>A <strong>structure</strong> groups the related data.</p></li>
+<li><p><code class="sourceCode c"><span class="kw">typedef</span></code>
+names the whole thing as one type: <code
+class="sourceCode c">Student</code>.</p></li>
+<li><p><strong>Functions</strong> do the work on that data.</p></li>
+<li><p>The <strong>header</strong> holds only the
+<strong>prototypes</strong>; the bodies and the struct stay hidden in
+<code
+class="sourceCode c">student<span class="op">.</span>c</code>.</p></li>
+</ol>
+</section>
+<section id="encapsulation" class="level3">
+<h3>Encapsulation</h3>
+<p><strong>Encapsulation</strong> refers to <em>hiding</em> the
+implementation details of a module so that only its <strong>public
+interface</strong> is visible to the client.<br />
+The client knows</p>
+<ul>
+<li><p>what a module does,</p></li>
+<li><p>but does not need to know <em>how</em> it does it.</p></li>
+</ul>
+</section>
+<section id="modularity-design-principle" class="level3">
+<h3>Modularity (Design Principle)</h3>
+<p><strong>Modularity</strong> is the practice of separating a program
+into independent pieces (modules), each with a clear purpose:</p>
+<ol>
+<li><p>A program can be modular even if it is written in a single file,
+as long as the design is organized into meaningful components such as
+<code>functions</code> and their <code>prototypes</code>.</p></li>
+<li><p>A program can also be modular by placing algorithmic details in
+separate header and source files (a module).</p></li>
+</ol>
+<p>From here on, we focus on the second design option.</p>
+</section>
+<section id="encapsulation-and-modularity-1" class="level3">
+<h3>Encapsulation and Modularity</h3>
+<p>By combining these ideas, we can define
+<code>abstract data types</code> (<code
+class="sourceCode c"><span class="kw">typedef</span></code>) that are
+manipulated through <code>functions</code>, while hiding their internal
+details and presenting only a clean, public interface to the client.</p>
+<p><img src="fig04.svg?v=de48827a" alt="Client code (the application programmer) uses the public interface, module.h, which calls the hidden implementation, module.c." class="diagram" loading="lazy"
+width="484" /></p>
+<ul>
+<li><p>The <strong>client</strong> only sees the public interface
+(function prototypes, types through a header file).</p></li>
+<li><p>The <strong>interface</strong> declares each function; the
+client’s calls go to the hidden implementation.</p></li>
+<li><p>The <strong>implementation</strong> contains all internal details
+(algorithms, data layout, etc).</p></li>
+</ul>
+</section>
+<section id="the-header-is-only-a-promise" class="level3">
+<h3>The Header Is Only a Promise</h3>
+<p>A header lists what clients <strong>should</strong> use. On its own,
+it doesn’t stop them from using the rest.</p>
+<p>Two ways a client can still get around it:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// main.c</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">// 1. its own prototype for a helper in student.c</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> is_valid_gpa<span class="op">(</span><span class="dt">float</span> gpa<span class="op">);</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">// 2. edits a field directly, skipping update_gpa()</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>s<span class="op">-&gt;</span>gpa <span class="op">=</span> <span class="fl">9.9</span><span class="op">;</span></span></code></pre></div>
+<ul>
+<li><p><strong>Leak 1:</strong> a client can reach any function in <code
+class="sourceCode c">student<span class="op">.</span>c</code> by writing
+its own prototype.</p></li>
+<li><p><strong>Leak 2:</strong> if the header shows the struct’s fields,
+a client can set them directly, and a GPA of <code
+class="sourceCode c"><span class="fl">9.9</span></code> gets
+in.</p></li>
+</ul>
+<p>C gives us one tool for each: <strong><code
+class="sourceCode c"><span class="dt">static</span></code></strong>
+closes Leak 1, and <strong>opaque types</strong> close Leak 2.</p>
+</section>
+<section id="static-file-scope-private" class="level3">
+<h3><code>static</code>: File-Scope “Private”</h3>
+<p>Two things can be marked <code
+class="sourceCode c"><span class="dt">static</span></code> inside a
+<code class="sourceCode c"><span class="op">.</span>c</code> file:</p>
+<ul>
+<li><p>a <strong><code
+class="sourceCode c"><span class="dt">static</span></code> global
+variable</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+visible only inside that <code
+class="sourceCode c"><span class="op">.</span>c</code> file; no other
+file can use it.</p></li>
+<li><p>a <strong><code
+class="sourceCode c"><span class="dt">static</span></code>
+function</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+callable only from within that <code
+class="sourceCode c"><span class="op">.</span>c</code> file; it does not
+need (and should not have) a prototype in the header.</p></li>
+</ul>
+<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// student.c; not visible outside this file</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> next_id <span class="op">=</span> <span class="dv">1000</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">static</span> <span class="dt">int</span> is_valid_gpa<span class="op">(</span><span class="dt">float</span> gpa<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> gpa <span class="op">&gt;=</span> <span class="dv">0</span><span class="er">.0</span> <span class="op">&amp;&amp;</span> gpa <span class="op">&lt;=</span> <span class="fl">4.0</span><span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code class="sourceCode c"><span class="dt">static</span></code> is
+C’s version of “private”: a helper the module needs internally, but that
+clients have no business calling directly.</p>
+</section>
+<section id="picturing-static" class="level3">
+<h3>Picturing <code>static</code></h3>
+<p><img src="fig05.svg?v=13fb53d2" alt="Inside student.c, the public functions make_student and update_gpa sit above two static items, next_id and is_valid_gpa, walled off: only student.c can use these; update_gpa uses is_valid_gpa. student.h lists only the public functions. main.c includes student.h and calls make_student, which works. main.c also writes its own prototype for is_valid_gpa and calls it; that path is crossed out, because static still blocks it and the program won&#x27;t build." class="diagram" loading="lazy"
+width="600" /></p>
+<ul>
+<li><p><code class="sourceCode c">main<span class="op">.</span>c</code>
+reaches the public functions through <code
+class="sourceCode c">student<span class="op">.</span>h</code>.</p></li>
+<li><p>Even with its own prototype, <code
+class="sourceCode c">main<span class="op">.</span>c</code> can’t use
+anything <code
+class="sourceCode c"><span class="dt">static</span></code>.</p></li>
+</ul>
+<p><strong>The header hides the helper; <code
+class="sourceCode c"><span class="dt">static</span></code> enforces
+it.</strong></p>
+</section>
+<section id="opaque-pointers-the-problem" class="level3">
+<h3>Opaque Pointers: The Problem</h3>
+<p>If the header holds the full <code
+class="sourceCode c"><span class="kw">typedef</span></code> from Week
+12, it exposes the struct’s <strong>fields</strong>, not just its
+<strong>functions</strong>:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">// visible in the header;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co">// client can still write s.gpa directly!</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> Student<span class="op">;</span></span></code></pre></div>
+<p>Anyone who includes this header can bypass every function we wrote
+and touch <code
+class="sourceCode c">s<span class="op">.</span>gpa</code> directly; the
+struct’s layout is not actually hidden at all.</p>
+</section>
+<section id="giving-the-structure-a-tag" class="level3">
+<h3>Giving the Structure a Tag</h3>
+<p>The struct above has <strong>no tag</strong>: only the alias <code
+class="sourceCode c">Student</code> exists, not <code
+class="sourceCode c"><span class="kw">struct</span> Student</code>. To
+hide the fields, we first give the <code
+class="sourceCode c"><span class="kw">struct</span></code> a tag,
+keeping the alias too:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> Student <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> Student<span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Student s1<span class="op">;</span>   <span class="co">// OK: uses the tag</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>Student s2<span class="op">;</span>          <span class="co">// OK: uses the alias</span></span></code></pre></div>
+<p>The tag and the alias may share a name. With a tag, a header can
+mention <code
+class="sourceCode c"><span class="kw">struct</span> Student</code>
+<em>without</em> showing its fields; that is the fix.</p>
+</section>
+<section id="opaque-pointers-the-fix" class="level3">
+<h3>Opaque Pointers: The Fix</h3>
+<p>An <strong>opaque pointer</strong> hides the fields entirely: the
+header only <strong>forward-declares</strong> the struct, without its
+body.</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// student.h; fields are hidden;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="co">// only the name exists here</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="kw">struct</span> Student Student<span class="op">;</span></span></code></pre></div>
+<p>The full definition lives only in <code
+class="sourceCode c">student<span class="op">.</span>c</code>. The
+client can hold a <code
+class="sourceCode c">Student <span class="op">*</span></code>, but
+cannot see or touch what it points to except through the module’s
+functions.</p>
+</section>
+<section id="picturing-an-opaque-type" class="level3">
+<h3>Picturing an Opaque Type</h3>
+<p><img src="fig06.svg?v=dfd3c270" alt="Two views of the same pointer, Student *s. main.c sees a struct Student whose fields are unknown (???): get_gpa(s) is allowed, s-&gt;gpa = 9.9 is not. student.c sees the fields name, id and gpa, so s-&gt;gpa = new_gpa is allowed there." class="diagram" loading="lazy"
+width="600" /></p>
+<ul>
+<li><p>From the header, <code
+class="sourceCode c">main<span class="op">.</span>c</code> knows the
+name <code class="sourceCode c">Student</code> but not its fields, so it
+must go through the functions.</p></li>
+<li><p><code
+class="sourceCode c">student<span class="op">.</span>c</code> has the
+full definition, so only its functions can touch the fields.</p></li>
+</ul>
+</section>
+</section>
+<section id="the-student-module" class="level2">
+<h2>The <code>Student</code> Module</h2>
+<section id="public-interface-student.h" class="level3">
+<h3>Public Interface: <code>student.h</code></h3>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1"></a><span class="co">/* student.h */</span></span>
+<span id="cb13-2"><a href="#cb13-2"></a><span class="pp">#ifndef STUDENT_H</span></span>
+<span id="cb13-3"><a href="#cb13-3"></a><span class="pp">#define STUDENT_H</span></span>
+<span id="cb13-4"><a href="#cb13-4"></a></span>
+<span id="cb13-5"><a href="#cb13-5"></a><span class="pp">#define MAX_STUDENTS </span><span class="dv">100</span><span class="pp">         </span><span class="co">// how many Students can exist</span></span>
+<span id="cb13-6"><a href="#cb13-6"></a></span>
+<span id="cb13-7"><a href="#cb13-7"></a><span class="kw">typedef</span> <span class="kw">struct</span> Student Student<span class="op">;</span>  <span class="co">// opaque: fields hidden from</span></span>
+<span id="cb13-8"><a href="#cb13-8"></a>                                 <span class="co">// the client</span></span>
+<span id="cb13-9"><a href="#cb13-9"></a></span>
+<span id="cb13-10"><a href="#cb13-10"></a>Student <span class="op">*</span>make_student<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">int</span> id<span class="op">,</span> <span class="dt">float</span> gpa<span class="op">);</span></span>
+<span id="cb13-11"><a href="#cb13-11"></a><span class="dt">void</span>     print_student<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>s<span class="op">);</span></span>
+<span id="cb13-12"><a href="#cb13-12"></a><span class="dt">float</span>    get_gpa<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>s<span class="op">);</span></span>
+<span id="cb13-13"><a href="#cb13-13"></a><span class="dt">void</span>     update_gpa<span class="op">(</span>Student <span class="op">*</span>s<span class="op">,</span> <span class="dt">float</span> new_gpa<span class="op">);</span></span>
+<span id="cb13-14"><a href="#cb13-14"></a></span>
+<span id="cb13-15"><a href="#cb13-15"></a><span class="pp">#endif</span></span></code></pre></div>
+<p>Because <code class="sourceCode c">Student</code> is opaque, the
+client can only create and use a <code
+class="sourceCode c">Student</code> through these four functions.</p>
+</section>
+<section id="including-a-header-twice" class="level3">
+<h3>Including a Header Twice</h3>
+<p>Recall: <code>#include</code> <strong>pastes</strong> the header’s
+text into your file.</p>
+<p>Headers can include other headers. Suppose <code
+class="sourceCode c">roster<span class="op">.</span>h</code> uses <code
+class="sourceCode c">Student</code>, so it includes <code
+class="sourceCode c">student<span class="op">.</span>h</code>:</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// main.c</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;student.h&quot;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;roster.h&quot;</span><span class="pp">    </span><span class="co">// pastes student.h again</span></span></code></pre></div>
+<p>If the header defines a struct, that struct is now defined twice:</p>
+<pre class="text"><code>error: redefinition of &#39;struct Student&#39;</code></pre>
+<p>We need a way to say: <strong>paste this header at most
+once.</strong></p>
+</section>
+<section id="include-guards" class="level3">
+<h3>Include Guards</h3>
+<p>An <strong>include guard</strong> wraps the whole header in three
+lines:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef STUDENT_H   </span><span class="co">// not defined yet?</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define STUDENT_H   </span><span class="co">// then define it now</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// ... rest of student.h ...</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif              </span><span class="co">// end of the guard</span></span></code></pre></div>
+<ul>
+<li><p><strong>First paste:</strong> <code
+class="sourceCode c">STUDENT_H</code> isn’t defined, so it gets defined
+and the header is read.</p></li>
+<li><p><strong>Second paste:</strong> <code
+class="sourceCode c">STUDENT_H</code> is already defined, so everything
+up to <code>#endif</code> is skipped.</p></li>
+</ul>
+<p>Name it after the file: <code
+class="sourceCode c">student<span class="op">.</span>h</code>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+<code class="sourceCode c">STUDENT_H</code>.</p>
+</section>
+<section id="two-kinds-of-define" class="level3">
+<h3>Two Kinds of <code>#define</code></h3>
+<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#define PI </span><span class="fl">3.14</span><span class="pp">     </span><span class="co">// a name WITH a value</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define STUDENT_H   </span><span class="co">// a name with NO value</span></span></code></pre></div>
+<ul>
+<li><p><strong><code>#define PI 3.14</code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+before compiling, every <code class="sourceCode c">PI</code> in your
+code is <strong>replaced</strong> with <code
+class="sourceCode c"><span class="fl">3.14</span></code>. You use <code
+class="sourceCode c">PI</code> in your code.</p></li>
+<li><p><strong><code>#define STUDENT_H</code></strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+there is nothing to replace it with. It just <strong>marks</strong>
+<code class="sourceCode c">STUDENT_H</code> as defined, like a flag
+being raised.</p></li>
+<li><p>You never use <code class="sourceCode c">STUDENT_H</code> in your
+code; the only thing that ever checks it is
+<code>#ifndef STUDENT_H</code>.</p></li>
+</ul>
+</section>
+<section id="hidden-implementation-student.c-part-1" class="level3">
+<h3>Hidden Implementation: <code>student.c</code> (Part 1)</h3>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2"></a><span class="pp">#include </span><span class="im">&lt;string.h&gt;</span></span>
+<span id="cb18-3"><a href="#cb18-3"></a><span class="pp">#include </span><span class="im">&quot;student.h&quot;</span></span>
+<span id="cb18-4"><a href="#cb18-4"></a></span>
+<span id="cb18-5"><a href="#cb18-5"></a><span class="kw">struct</span> Student <span class="op">{</span>           <span class="co">// full definition: only in this file</span></span>
+<span id="cb18-6"><a href="#cb18-6"></a>    <span class="dt">char</span>  name<span class="op">[</span><span class="dv">50</span><span class="op">];</span></span>
+<span id="cb18-7"><a href="#cb18-7"></a>    <span class="dt">int</span>   id<span class="op">;</span></span>
+<span id="cb18-8"><a href="#cb18-8"></a>    <span class="dt">float</span> gpa<span class="op">;</span></span>
+<span id="cb18-9"><a href="#cb18-9"></a><span class="op">};</span></span>
+<span id="cb18-10"><a href="#cb18-10"></a></span>
+<span id="cb18-11"><a href="#cb18-11"></a><span class="dt">static</span> Student pool<span class="op">[</span>MAX_STUDENTS<span class="op">];</span>   <span class="co">// every Student lives here</span></span>
+<span id="cb18-12"><a href="#cb18-12"></a><span class="dt">static</span> <span class="dt">int</span> used <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>                 <span class="co">// how many slots are taken</span></span>
+<span id="cb18-13"><a href="#cb18-13"></a></span>
+<span id="cb18-14"><a href="#cb18-14"></a><span class="dt">static</span> <span class="dt">int</span> is_valid_gpa<span class="op">(</span><span class="dt">float</span> gpa<span class="op">)</span> <span class="op">{</span>   <span class="co">// private helper</span></span>
+<span id="cb18-15"><a href="#cb18-15"></a>    <span class="cf">return</span> gpa <span class="op">&gt;=</span> <span class="dv">0</span><span class="er">.0</span> <span class="op">&amp;&amp;</span> gpa <span class="op">&lt;=</span> <span class="fl">4.0</span><span class="op">;</span></span>
+<span id="cb18-16"><a href="#cb18-16"></a><span class="op">}</span></span></code></pre></div>
+<p>The pool and the count are <code
+class="sourceCode c"><span class="dt">static</span></code>: only <code
+class="sourceCode c">student<span class="op">.</span>c</code> can see
+them, exactly like <code
+class="sourceCode c">is_valid_gpa<span class="op">()</span></code>.</p>
+</section>
+<section id="hidden-implementation-student.c-part-2" class="level3">
+<h3>Hidden Implementation: <code>student.c</code> (Part 2)</h3>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1"></a>Student <span class="op">*</span>make_student<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>name<span class="op">,</span> <span class="dt">int</span> id<span class="op">,</span> <span class="dt">float</span> gpa<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2"></a>    <span class="cf">if</span> <span class="op">(</span>used <span class="op">==</span> MAX_STUDENTS<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-3"><a href="#cb19-3"></a>        <span class="cf">return</span> NULL<span class="op">;</span>               <span class="co">// the pool is full</span></span>
+<span id="cb19-4"><a href="#cb19-4"></a>    <span class="op">}</span></span>
+<span id="cb19-5"><a href="#cb19-5"></a>    <span class="cf">if</span> <span class="op">(!</span>is_valid_gpa<span class="op">(</span>gpa<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb19-6"><a href="#cb19-6"></a>        <span class="cf">return</span> NULL<span class="op">;</span>               <span class="co">// invalid GPA: no Student made</span></span>
+<span id="cb19-7"><a href="#cb19-7"></a>    <span class="op">}</span></span>
+<span id="cb19-8"><a href="#cb19-8"></a>    Student <span class="op">*</span>s <span class="op">=</span> <span class="op">&amp;</span>pool<span class="op">[</span>used<span class="op">];</span>      <span class="co">// take the next slot</span></span>
+<span id="cb19-9"><a href="#cb19-9"></a>    used<span class="op">++;</span></span>
+<span id="cb19-10"><a href="#cb19-10"></a>    strcpy<span class="op">(</span>s<span class="op">-&gt;</span>name<span class="op">,</span> name<span class="op">);</span></span>
+<span id="cb19-11"><a href="#cb19-11"></a>    s<span class="op">-&gt;</span>id <span class="op">=</span> id<span class="op">;</span></span>
+<span id="cb19-12"><a href="#cb19-12"></a>    s<span class="op">-&gt;</span>gpa <span class="op">=</span> gpa<span class="op">;</span></span>
+<span id="cb19-13"><a href="#cb19-13"></a>    <span class="cf">return</span> s<span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><p><code
+class="sourceCode c">make_student<span class="op">()</span></code> hands
+out the next unused slot in the pool and returns its address.</p></li>
+<li><p>It returns <code class="sourceCode c">NULL</code> when the pool
+is full or the GPA is invalid, so callers check before using the
+result.</p></li>
+</ul>
+</section>
+<section id="hidden-implementation-student.c-part-3" class="level3">
+<h3>Hidden Implementation: <code>student.c</code> (Part 3)</h3>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1"></a><span class="dt">void</span> print_student<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s</span><span class="st"> (</span><span class="sc">%d</span><span class="st">): </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> s<span class="op">-&gt;</span>name<span class="op">,</span> s<span class="op">-&gt;</span>id<span class="op">,</span> s<span class="op">-&gt;</span>gpa<span class="op">);</span></span>
+<span id="cb20-3"><a href="#cb20-3"></a><span class="op">}</span></span>
+<span id="cb20-4"><a href="#cb20-4"></a></span>
+<span id="cb20-5"><a href="#cb20-5"></a><span class="dt">float</span> get_gpa<span class="op">(</span><span class="dt">const</span> Student <span class="op">*</span>s<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-6"><a href="#cb20-6"></a>    <span class="cf">return</span> s<span class="op">-&gt;</span>gpa<span class="op">;</span></span>
+<span id="cb20-7"><a href="#cb20-7"></a><span class="op">}</span></span>
+<span id="cb20-8"><a href="#cb20-8"></a></span>
+<span id="cb20-9"><a href="#cb20-9"></a><span class="dt">void</span> update_gpa<span class="op">(</span>Student <span class="op">*</span>s<span class="op">,</span> <span class="dt">float</span> new_gpa<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-10"><a href="#cb20-10"></a>    <span class="cf">if</span> <span class="op">(</span>is_valid_gpa<span class="op">(</span>new_gpa<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb20-11"><a href="#cb20-11"></a>        s<span class="op">-&gt;</span>gpa <span class="op">=</span> new_gpa<span class="op">;</span></span>
+<span id="cb20-12"><a href="#cb20-12"></a>    <span class="op">}</span></span>
+<span id="cb20-13"><a href="#cb20-13"></a><span class="op">}</span></span></code></pre></div>
+<p>Notice: because <code class="sourceCode c">Student</code> is opaque,
+the client cannot declare a bare <code
+class="sourceCode c">Student s<span class="op">;</span></code> (the
+compiler doesn’t know its size). Every <code
+class="sourceCode c">Student</code> comes from <code
+class="sourceCode c">make_student<span class="op">()</span></code>.</p>
+</section>
+<section id="where-does-a-student-live" class="level3">
+<h3>Where Does a <code>Student</code> Live?</h3>
+<p><code
+class="sourceCode c">make_student<span class="op">()</span></code> can’t
+just declare a local <code class="sourceCode c">Student</code> and
+return its address: locals vanish when the function returns (recall Week
+8).</p>
+<ul>
+<li><p>The pool is a <code
+class="sourceCode c"><span class="dt">static</span></code> array, so it
+exists for the <strong>whole run</strong> of the program; its addresses
+stay valid after <code
+class="sourceCode c">make_student<span class="op">()</span></code>
+returns.</p></li>
+<li><p>Because it’s <code
+class="sourceCode c"><span class="dt">static</span></code> at file
+scope, only <code
+class="sourceCode c">student<span class="op">.</span>c</code> can touch
+it; the client gets pointers into it, never the array itself.</p></li>
+<li><p>Its size is fixed when you write the code: <code
+class="sourceCode c">MAX_STUDENTS</code>, a <code>#define</code>, as in
+Week 12.</p></li>
+</ul>
+<p>Real libraries usually ask for memory while the program runs instead,
+with <code class="sourceCode c">malloc<span class="op">()</span></code>.
+That’s called <strong>dynamic memory</strong>, and it’s a topic for a
+later course.</p>
+</section>
+<section id="picturing-the-pool" class="level3">
+<h3>Picturing the Pool</h3>
+<p><img src="fig07.svg?v=4656a3ad" alt="Left: make_student returns the address of a local Student s, which is gone after return, so the pointer s1 points at nothing. Right: a static Student pool[MAX_STUDENTS] with Ada in slot 0 and Alan in slot 1; used = 2 marks the next free slot; pointers s1 and s2 point at slots 0 and 1 and are still valid." class="diagram" loading="lazy"
+width="600" /></p>
+<ul>
+<li><p>A local disappears when its function returns, so a pointer to it
+leads nowhere.</p></li>
+<li><p>The pool lasts the whole run; <code
+class="sourceCode c">main<span class="op">.</span>c</code> only ever
+holds pointers into it.</p></li>
+</ul>
+</section>
+<section id="client-code-main.c" class="level3">
+<h3>Client Code: <code>main.c</code></h3>
+<p>Client program (only needs <code
+class="sourceCode c"><span class="st">&quot;student.h&quot;</span></code>):</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1"></a><span class="pp">#include </span><span class="im">&lt;stdio.h&gt;</span></span>
+<span id="cb21-2"><a href="#cb21-2"></a><span class="pp">#include </span><span class="im">&quot;student.h&quot;</span></span>
+<span id="cb21-3"><a href="#cb21-3"></a></span>
+<span id="cb21-4"><a href="#cb21-4"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-5"><a href="#cb21-5"></a>    Student <span class="op">*</span>s1 <span class="op">=</span> make_student<span class="op">(</span><span class="st">&quot;Ada Lovelace&quot;</span><span class="op">,</span> <span class="dv">54321</span><span class="op">,</span> <span class="fl">4.0</span><span class="op">);</span></span>
+<span id="cb21-6"><a href="#cb21-6"></a>    <span class="cf">if</span> <span class="op">(</span>s1 <span class="op">==</span> NULL<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-7"><a href="#cb21-7"></a>        printf<span class="op">(</span><span class="st">&quot;Could not make the student.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
+<span id="cb21-8"><a href="#cb21-8"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb21-9"><a href="#cb21-9"></a>    <span class="op">}</span></span>
+<span id="cb21-10"><a href="#cb21-10"></a></span>
+<span id="cb21-11"><a href="#cb21-11"></a>    print_student<span class="op">(</span>s1<span class="op">);</span>              <span class="co">// Ada Lovelace (54321): 4.0</span></span>
+<span id="cb21-12"><a href="#cb21-12"></a>    update_gpa<span class="op">(</span>s1<span class="op">,</span> <span class="fl">3.8</span><span class="op">);</span></span>
+<span id="cb21-13"><a href="#cb21-13"></a>    printf<span class="op">(</span><span class="st">&quot;New GPA: </span><span class="sc">%.1f\n</span><span class="st">&quot;</span><span class="op">,</span> get_gpa<span class="op">(</span>s1<span class="op">));</span>  <span class="co">// New GPA: 3.8</span></span>
+<span id="cb21-14"><a href="#cb21-14"></a></span>
+<span id="cb21-15"><a href="#cb21-15"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb21-16"><a href="#cb21-16"></a><span class="op">}</span></span></code></pre></div>
+</section>
+<section id="compiling-a-multi-file-program" class="level3">
+<h3>Compiling a Multi-File Program</h3>
+<p>Give <code class="sourceCode c">gcc</code> every <code
+class="sourceCode c"><span class="op">.</span>c</code> file; headers are
+never listed:</p>
+<pre class="text"><code>gcc -Wall -std=c11 main.c student.c -o program
+./program</code></pre>
+<ul>
+<li><p>Each <code class="sourceCode c"><span class="op">.</span>c</code>
+file is compiled on its own; <code
+class="sourceCode c">main<span class="op">.</span>c</code> only knows
+what <code class="sourceCode c">student<span class="op">.</span>h</code>
+declares.</p></li>
+<li><p>Then the pieces are <strong>linked</strong>: each call in <code
+class="sourceCode c">main<span class="op">.</span>c</code> is connected
+to its body in <code
+class="sourceCode c">student<span class="op">.</span>c</code>.</p></li>
+<li><p>Forget <code
+class="sourceCode c">student<span class="op">.</span>c</code> and the
+compile step is fine, but linking fails:</p>
+<pre class="text"><code>undefined reference to `make_student&#39;</code></pre></li>
+</ul>
+</section>
+<section id="what-happens-if-the-client-cheats" class="level3">
+<h3>What Happens if the Client Cheats?</h3>
+<p>Suppose <code
+class="sourceCode c">main<span class="op">.</span>c</code> tries to
+bypass the interface and touch a field directly:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>Student <span class="op">*</span>s1 <span class="op">=</span> make_student<span class="op">(</span><span class="st">&quot;Ada Lovelace&quot;</span><span class="op">,</span> <span class="dv">54321</span><span class="op">,</span> <span class="fl">4.0</span><span class="op">);</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>s1<span class="op">-&gt;</span>gpa <span class="op">=</span> <span class="fl">3.5</span><span class="op">;</span>   <span class="co">// directly touching a field</span></span></code></pre></div>
+<p>This <strong>fails to compile</strong>:</p>
+<pre class="text"><code>error: invalid use of incomplete typedef &#39;Student&#39;</code></pre>
+<p>Because <code
+class="sourceCode c">student<span class="op">.</span>h</code> only
+forward-declares <code
+class="sourceCode c"><span class="kw">struct</span> Student</code>, the
+compiler in <code
+class="sourceCode c">main<span class="op">.</span>c</code> does not know
+that <code class="sourceCode c">gpa</code> exists at all. The only way
+to change the GPA is through <code
+class="sourceCode c">update_gpa<span class="op">()</span></code>; it
+enforces the module’s own rules (e.g., a valid GPA range).</p>
+</section>
+<section id="summary" class="level3">
+<h3>Summary</h3>
+<ul>
+<li><p>The <code>Student</code> structure groups all related data (<code
+class="sourceCode c">name</code>, <code class="sourceCode c">id</code>,
+<code class="sourceCode c">gpa</code>) into a single unit; but the
+client never sees the struct’s <strong>layout</strong>, only its
+<strong>pointer</strong>.</p></li>
+<li><p>Functions such as:</p>
+<ul>
+<li><p><code
+class="sourceCode c">make_student<span class="op">()</span></code></p></li>
+<li><p><code
+class="sourceCode c">print_student<span class="op">()</span></code></p></li>
+<li><p><code
+class="sourceCode c">get_gpa<span class="op">()</span></code> / <code
+class="sourceCode c">update_gpa<span class="op">()</span></code></p></li>
+</ul>
+<p>define the <strong>operations</strong> that can be performed on a
+<code>Student</code>.</p></li>
+<li><p><code class="sourceCode c"><span class="dt">static</span></code>
+keeps helpers like <code
+class="sourceCode c">is_valid_gpa<span class="op">()</span></code>
+private to <code
+class="sourceCode c">student<span class="op">.</span>c</code>; the
+client can’t call it, and doesn’t need to know it exists.</p></li>
+</ul>
+<ul>
+<li><p>Other parts of the program do not need to know:</p>
+<ul>
+<li><p>how a <code>Student</code> is stored internally</p></li>
+<li><p>how GPAs are validated</p></li>
+<li><p>which fields exist</p></li>
+</ul>
+<p>They simply call the functions.</p></li>
+</ul>
+</section>
+<section id="what-the-student-module-gives-us" class="level3">
+<h3>What the <code>Student</code> Module Gives Us</h3>
+<p>Separating <strong>data</strong> (the struct) from
+<strong>operations</strong> (the functions), and hiding the details
+behind <code
+class="sourceCode c">student<span class="op">.</span>h</code>, is
+<strong>encapsulation</strong> and <strong>modularity</strong> in
+action.</p>
+<p>Back to the problems with one big file:</p>
+<ul>
+<li><p><strong>Entangled code</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+change how a <code class="sourceCode c">Student</code> is stored, and
+only <code class="sourceCode c">student<span class="op">.</span>c</code>
+changes; <code
+class="sourceCode c">main<span class="op">.</span>c</code> doesn’t
+break.</p></li>
+<li><p><strong>What can a function touch?</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+<code class="sourceCode c">main<span class="op">.</span>c</code> can
+only call the functions in <code
+class="sourceCode c">student<span class="op">.</span>h</code>; the
+fields and <code
+class="sourceCode c"><span class="dt">static</span></code> helpers are
+out of reach.</p></li>
+<li><p><strong>Reuse</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+another program can use <code class="sourceCode c">Student</code> by
+adding <code
+class="sourceCode c">student<span class="op">.</span>h</code> and <code
+class="sourceCode c">student<span class="op">.</span>c</code>, with
+nothing else attached.</p></li>
+</ul>
+</section>
+</section>
+<section id="course-retrospective" class="level2">
+<h2>Course Retrospective</h2>
+<section id="the-arc-of-the-course" class="level3">
+<h3>The Arc of the Course</h3>
+<p>Every concept this term enabled the next:</p>
+<div class="center">
+<p><img src="fig08.svg?v=9c30b71a" alt="The course&#x27;s topics in a chain: variables, control flow, arrays, functions, pointers, structs, all leading to modules." class="diagram" loading="lazy"
+width="418" /></p>
+</div>
+<ul>
+<li><p><strong>Variables</strong> gave us named storage; <strong>control
+flow</strong> let us branch and repeat over that storage.</p></li>
+<li><p><strong>Arrays</strong> gave us collections of that
+storage.</p></li>
+<li><p><strong>Functions</strong> let us organize repeated logic and
+reuse it on any data.</p></li>
+<li><p><strong>Pointers</strong> let functions reach back into a
+caller’s memory instead of only working on copies.</p></li>
+<li><p><strong>Structs</strong> let us group different kinds of related
+data into one unit.</p></li>
+<li><p><strong>Modules</strong> (this week) let us hide a struct’s
+details behind a clean interface; the natural endpoint of the
+term.</p></li>
+</ul>
+</section>
+<section id="full-circle-back-to-week-1s-flow-diagram" class="level3">
+<h3>Full Circle: Back to Week 1’s Flow Diagram</h3>
+<p>In Week 1, every program was: Start
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+Process/IO
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
+Stop.</p>
+<div class="columns">
+<div class="column figure-col">
+<p><img src="fig09.svg?v=eb3ef6fa" alt="Flow diagram with boxes: Start; Input: read student records; Process: make each Student, compute grades; Output: report to screen and file; Stop" class="diagram" loading="lazy"
+width="229" /></p>
+</div><div class="column">
+<p>The <strong>shapes never changed</strong>; only what fills them did.
+That single <span class="alert">Process</span> rectangle might now be a
+function call, a loop over an array, or a call into a module like <code
+class="sourceCode c">student<span class="op">.</span>c</code>.</p>
+</div>
+</div>
+</section>
+<section id="where-to-go-next" class="level3">
+<h3>Where to Go Next</h3>
+<p>This course is a foundation. From here:</p>
+<ul>
+<li><p><strong>Next term, CPSC 101</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+Python and <strong>object-oriented programming</strong>, where the
+language builds objects in for you (more on this next).</p></li>
+<li><p><strong>Data structures</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+linked lists, stacks, queues, trees, hash tables: built from the same
+structs and pointers you already know.</p></li>
+<li><p><strong>Systems programming</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+how memory, processes, and the operating system actually work underneath
+<code class="sourceCode c">printf<span class="op">()</span></code> and
+<code
+class="sourceCode c">fopen<span class="op">()</span></code>.</p></li>
+<li><p><strong>Operating systems</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
+scheduling, memory management, and concurrency, built on the C skills
+from this course.</p></li>
+</ul>
+</section>
+<section id="next-term-cpsc-101-python-and-oop" class="level3">
+<h3>Next Term: CPSC 101 (Python and OOP)</h3>
+<p>Remember object-oriented programming from the start of this lecture?
+In Python, a <strong>class</strong> bundles the data and the functions
+together for you:</p>
+<div class="center">
+<p><img src="fig10.svg?v=9bf76c82" alt="In C, a Student is two separate pieces: struct Student (name, id, gpa) and the functions make_student, get_gpa and update_gpa. In CPSC 101&#x27;s Python, one class Student holds both the data and the functions Student(), get_gpa() and update_gpa()." class="diagram" loading="lazy"
+width="600" /></p>
+</div>
+<div class="center">
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;"><strong>C (this week)</strong></th>
+<th style="text-align: left;"><strong>Python (CPSC 101)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;"><code>s1 = make_student(...)</code></td>
+<td style="text-align: left;"><code>s1 = Student(...)</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;"><code>get_gpa(s1)</code></td>
+<td style="text-align: left;"><code>s1.get_gpa()</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The struct and its functions become <strong>one</strong> class, and
+each function belongs to the object.</p>
+</section>
+</section>
+<section id="capstone-orientation" class="level2">
+<h2>Capstone Orientation</h2>
+<section id="provided-the-roster-module" class="level3">
+<h3>Provided: The <code>roster</code> Module</h3>
+<p>The capstone gives you a second module, <code
+class="sourceCode c">roster</code>. You only need <code
+class="sourceCode c">roster<span class="op">.</span>h</code>:</p>
+<div class="sourceCode" id="cb26"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co">/* roster.h */</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;student.h&quot;</span><span class="pp">   </span><span class="co">// roster uses Student</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Calls your make_student() once per line (up to max) and stores</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="co">// each pointer in roster. Returns how many it loaded (0 if none).</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> load_roster<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>filename<span class="op">,</span> Student <span class="op">*</span>roster<span class="op">[],</span> <span class="dt">int</span> max<span class="op">);</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="co">// Writes the report, calling your print_student() once per row.</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="co">// Returns 1 on success, or 0 if the file can&#39;t be opened.</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> write_report<span class="op">(</span><span class="dt">const</span> <span class="dt">char</span> <span class="op">*</span>filename<span class="op">,</span> Student <span class="op">*</span>roster<span class="op">[],</span> <span class="dt">int</span> count<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><p><code
+class="sourceCode c">roster<span class="op">[</span>i<span class="op">]</span></code>
+is the <code class="sourceCode c">i</code>-th <code
+class="sourceCode c">Student <span class="op">*</span></code>: use the
+roster like any array</p></li>
+<li><p>How <code
+class="sourceCode c">roster<span class="op">.</span>c</code> reads the
+file is its business, not yours: <strong>encapsulation</strong>
+again</p></li>
+<li><p>Your <code
+class="sourceCode c">print_student<span class="op">(</span><span class="dt">FILE</span> <span class="op">*</span>fp<span class="op">,</span> <span class="op">...)</span></code>
+prints with <code
+class="sourceCode c">fprintf<span class="op">(</span>fp<span class="op">,</span> <span class="op">...)</span></code>:
+<code class="sourceCode c">printf<span class="op">()</span></code> with
+a file first. Pass <code class="sourceCode c">stdout</code> for the
+screen; <code
+class="sourceCode c">write_report<span class="op">()</span></code>
+passes the report file</p></li>
+</ul>
+</section>
+</section>
+<nav class="pager" aria-label="Previous and next lecture">
+<a class="prev" href="../lecture12/"><span class="label">← Previous</span>Week
+12: Structs; Grouping Related Data</a>
+<a class="next" href="../lecture14/"><span class="label">Next →</span>Week
+14: Final Review</a>
+</nav>
+</main>
+<script>
+  // light/dark toggle: an explicit choice wins over the system setting
+  (function () {
+    var b = document.getElementById('theme-toggle'), r = document.documentElement;
+    function current() {
+      var t = r.getAttribute('data-theme');
+      return t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    }
+    function show() {
+      var dark = current() === 'dark';
+      b.textContent = dark ? '☀ Light' : '☾ Dark';
+      b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    b.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      r.setAttribute('data-theme', next);
+      try { localStorage.setItem('cpsc100-theme', next); } catch (e) {}
+      show();
+      b.blur();   // so Space goes back to the demo's "next step"
+    });
+    show();
+  })();
+</script>
+</body>
+</html>

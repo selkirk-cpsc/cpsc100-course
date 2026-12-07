@@ -24,6 +24,8 @@ Each week's lecture written out as a chapter you can read top to bottom, with th
 | 10 | [Pointers and Functions](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture10/) |
 | 11 | [Midterm 2 Review](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture11/) |
 | 12 | [Structs; Grouping Related Data](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture12/) |
+| 13 | [Encapsulation in C](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture13/) |
+| 14 | [Final Review](https://selkirk-cpsc.github.io/cpsc100-course/lectures/lecture14/) |
 
 ## Interactive Demos
 
