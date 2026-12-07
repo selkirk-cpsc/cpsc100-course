@@ -230,8 +230,9 @@
   header .theme-toggle { float: right; margin: 0 0 8px 12px; }
 </style>
 <script>
-  // apply a saved light/dark choice before the page draws (no flash)
-  try { var t = localStorage.getItem('cpsc100-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+  // light unless the reader chose dark; set before the page draws (no flash)
+  var t = null; try { t = localStorage.getItem('cpsc100-theme'); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
 </script>
 </head>
 <body>
@@ -617,7 +618,7 @@
 })();
 </script>
 <script>
-  // light/dark toggle: an explicit choice wins over the system setting
+  // light/dark toggle: the reader's choice is saved for the whole site
   (function () {
     var b = document.getElementById('theme-toggle'), r = document.documentElement;
     function current() {
