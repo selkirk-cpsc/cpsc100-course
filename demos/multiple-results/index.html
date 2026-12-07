@@ -93,7 +93,6 @@
 
   .theme-toggle { font: inherit; font-size: .85rem; line-height: 1.2; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
   .theme-toggle:hover { border-color: var(--ink); }
-  header .theme-toggle { float: right; margin: 0 0 8px 12px; }
 
   /* ---------- code, stepped one line at a time ---------- */
   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
@@ -203,6 +202,12 @@
   .sw.chg { border-color: var(--accent); background: var(--accent-soft); }
   .sw.ro { border-style: dashed; background: var(--term); }
   .swline { display: inline-block; width: 26px; height: 0; border-top: 3px dashed var(--accent); vertical-align: 4px; margin-right: 6px; }
+  .topbar { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .topbar .in { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; }
+  .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .topbar .crumb { color: var(--muted); font-size: .9rem; }
+  .topbar .theme-toggle { margin-left: auto; }
+  @media print { .topbar { display: none !important; } }
 </style>
 <script>
   // light unless the reader chose dark; set before the page draws (no flash)
@@ -211,8 +216,12 @@
 </script>
 </head>
 <body>
-<header>
+<div class="topbar"><div class="in">
+  <a href="../../">CPSC 100</a>
+  <span class="crumb">Interactive demo</span>
   <button type="button" class="theme-toggle" id="theme-toggle">☾ Dark</button>
+</div></div>
+<header>
   <h1>Returning Multiple Values: the results go out through pointers</h1>
   <p>The <code>sum_diff()</code> and <code>min_max()</code> examples from the lecture slides, run one line at a time. A function can <code>return</code> only one value, so <code>main()</code> hands over the <b>addresses</b> of its result variables, drawn as arrows, and the function fills them in through those pointers.
      Keys: <kbd>→</kbd>/<kbd>Space</kbd> next, <kbd>←</kbd> back.</p>

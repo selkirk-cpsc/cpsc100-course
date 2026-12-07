@@ -252,7 +252,6 @@
   .vars { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .theme-toggle { font: inherit; font-size: .85rem; line-height: 1.2; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; cursor: pointer; white-space: nowrap; }
   .theme-toggle:hover { border-color: var(--ink); }
-  header .theme-toggle { float: right; margin: 0 0 8px 12px; }
   /* the student's own trace table */
   .trace-wrap.mine { max-height: none; overflow-x: auto; }
   .mine td { padding: 4px 6px; vertical-align: middle; }
@@ -268,6 +267,12 @@
   .mine td.verdict .yes { color: var(--ok); font-weight: 700; }
   .mine td.verdict .no { color: var(--bad); font-weight: 700; }
   .mine tr.latest { background: var(--accent-soft); }
+  .topbar { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .topbar .in { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; gap: 16px; align-items: center; }
+  .topbar a { color: var(--accent); text-decoration: none; font-weight: 600; white-space: nowrap; }
+  .topbar .crumb { color: var(--muted); font-size: .9rem; }
+  .topbar .theme-toggle { margin-left: auto; }
+  @media print { .topbar { display: none !important; } }
 </style>
 <script>
   // light unless the reader chose dark; set before the page draws (no flash)
@@ -276,8 +281,12 @@
 </script>
 </head>
 <body>
-<header>
+<div class="topbar"><div class="in">
+  <a href="../../">CPSC 100</a>
+  <span class="crumb">Interactive demo</span>
   <button type="button" class="theme-toggle" id="theme-toggle">☾ Dark</button>
+</div></div>
+<header>
   <h1>Tracing Nested Loops: Practice Trace</h1>
   <p>A new pair of nested loops to practise on, built like Lecture 7, Problem 7. Fill in your trace table first, then step through the diagram: each time the <span class="mono">sum</span> box runs, it checks that row of your table. Watch where the inner loop <i>starts</i>, and what gets added.
      Keys: <kbd>→</kbd>/<kbd>Space</kbd> next, <kbd>←</kbd> back, <kbd>R</kbd> reset.</p>
