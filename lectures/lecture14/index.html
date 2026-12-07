@@ -612,33 +612,30 @@ class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span i
 <span id="cb15-10"><a href="#cb15-10"></a>    printf<span class="op">(</span><span class="st">&quot;Longest: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> trips<span class="op">[</span>far<span class="op">].</span>name<span class="op">);</span></span>
 <span id="cb15-11"><a href="#cb15-11"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb15-12"><a href="#cb15-12"></a><span class="op">}</span></span></code></pre></div>
-<p>Change it so that it also prints <code
-class="text">Shortest: Nelson</code> and <code
-class="text">Average: 159.9 km</code>. Write the code you would add, and
-say after which line each piece goes.</p>
+<p>Change it so that it also prints how many trips are <span
+class="alert">longer than 100 km</span>, as <code
+class="text">Over 100 km: 2</code>. Write the code you would add, and
+say after which line it goes.</p>
 </section>
 <section id="solution-5-changing-a-program" class="level3">
 <h3>Solution 5: Changing a Program</h3>
 <p>After line 32:</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> near <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>trips<span class="op">[</span>i<span class="op">].</span>km <span class="op">&lt;</span> trips<span class="op">[</span>near<span class="op">].</span>km<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        near <span class="op">=</span> i<span class="op">;</span></span>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> over <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> count<span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>trips<span class="op">[</span>i<span class="op">].</span>km <span class="op">&gt;</span> <span class="dv">100</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        over<span class="op">++;</span></span>
 <span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Shortest: </span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> trips<span class="op">[</span>near<span class="op">].</span>name<span class="op">);</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Average: </span><span class="sc">%.1f</span><span class="st"> km</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> total <span class="op">/</span> count<span class="op">);</span></span></code></pre></div>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Over 100 km: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> over<span class="op">);</span></span></code></pre></div>
 <ul>
-<li><p>Read the code first, and <span class="alert">reuse</span> what it
-already works out: the loop adds up <code
-class="sourceCode c">total</code>, so the average needs no new loop
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>479.7</mn><mi>/</mi><mn>3</mn><mo>=</mo><mn>159.9</mn></mrow><annotation encoding="application/x-tex">479.7 / 3 = 159.9</annotation></semantics></math>)</p></li>
-<li><p>The shortest trip copies the longest trip’s pattern, with <code
-class="sourceCode c"><span class="op">&lt;</span></code> for <code
-class="sourceCode c"><span class="op">&gt;</span></code></p></li>
-<li><p>If the file could be empty, check <code
-class="sourceCode c">count <span class="op">&gt;</span> <span class="dv">0</span></code>
-before dividing</p></li>
+<li><p>Read the code first: it shows the pattern for a loop over <code
+class="sourceCode c">trips</code>, and where the new lines can
+go</p></li>
+<li><p>A count checks <span class="alert">every</span> trip, so this
+loop starts at 0. The longest-trip loop starts at 1 because <code
+class="sourceCode c">far</code> already begins at trip 0</p></li>
+<li><p>Banff and Jasper are over 100 km: it prints <span
+class="alert"><code class="text">Over 100 km: 2</code></span></p></li>
 </ul>
 </section>
 <section id="problem-6-follow-the-pointer" class="level3">
@@ -768,7 +765,7 @@ class="sourceCode c"><span class="cf">return</span></code></p></li>
 <li><p><strong>Draw:</strong> a flow diagram for <code
 class="sourceCode c">main<span class="op">()</span></code>, from Start
 to Stop. Each call is a <span class="alert">function-call box</span>:
-(fc) <span>n = read_scores(scores, 20)</span>;</p></li>
+(fc) <span>n = read_weights(weights, 50)</span>;</p></li>
 <li><p><strong>Test:</strong> choose inputs, and the output you expect
 for each. Include an <span class="alert">edge case</span>: no data, a
 full array, a tie, a zero</p></li>
@@ -777,17 +774,18 @@ full array, a tie, a zero</p></li>
 <section id="problem-7-solving-a-problem" class="level3">
 <h3>Problem 7: Solving a Problem</h3>
 <p>Review sheet, Section 11(a).</p>
-<p>A program reads up to 20 whole-number scores, stopping early when the
-user types a negative number. It prints the average with two decimal
-places, and how many scores are above the average.</p>
-<p>For <code class="text">70 85 90 55 -1</code>, it prints <code
-class="text">Average: 75.00</code> and <code
-class="text">2 above average</code>.</p>
+<p>A gardener weighs the tomatoes picked today. The program reads how
+many tomatoes there are (at most 50), then the weight of each one in
+grams. It prints how many weigh 150 g or more, and the weight of the
+heaviest.</p>
+<p>For <code class="text">5 120 180 95 210 150</code>, it prints <code
+class="text">3 of 5 weigh 150 g or more</code> and <code
+class="text">Heaviest: 210 g</code>.</p>
 <ol type="a">
 <li><p><strong>Plan</strong> the functions, with their
 prototypes</p></li>
 <li><p>Draw the flow diagram for the function that
-<strong>reads</strong> the scores</p></li>
+<strong>reads</strong> the weights</p></li>
 <li><p>Draw the flow diagram for <code
 class="sourceCode c">main<span class="op">()</span></code></p></li>
 <li><p><strong>Test:</strong> give two inputs and the output you expect.
@@ -796,38 +794,40 @@ At least one must be an edge case</p></li>
 </section>
 <section id="solution-7a-plan" class="level3">
 <h3>Solution 7(a): Plan</h3>
-<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// reads scores until a negative one (at most max),</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// stores them, and returns how many it read</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> read_scores<span class="op">(</span><span class="dt">int</span> scores<span class="op">[],</span> <span class="dt">int</span> max<span class="op">);</span></span>
+<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co">// reads the count (cut to max) and that many weights;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="co">// returns how many it read</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> read_weights<span class="op">(</span><span class="dt">int</span> weights<span class="op">[],</span> <span class="dt">int</span> max<span class="op">);</span></span>
 <span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">// returns the average of the first n scores</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> average<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> scores<span class="op">[],</span> <span class="dt">int</span> n<span class="op">);</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="co">// returns how many of the first n weigh limit or more</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_heavy<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> weights<span class="op">[],</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">int</span> limit<span class="op">);</span></span>
 <span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">// returns how many of the first n scores are above avg</span></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_above<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> scores<span class="op">[],</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">float</span> avg<span class="op">);</span></span></code></pre></div>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="co">// returns the largest of the first n weights</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> heaviest<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> weights<span class="op">[],</span> <span class="dt">int</span> n<span class="op">);</span></span></code></pre></div>
 <ul>
 <li><p>Each function does <span class="alert">one job</span></p></li>
 <li><p>The array and its length are passed in; results come back as
 return values</p></li>
-<li><p>The average is needed before counting, so the scores are kept in
-an array</p></li>
+<li><p>Passing the limit (150) in makes <code
+class="sourceCode c">count_heavy<span class="op">()</span></code> work
+for any limit</p></li>
 </ul>
 </section>
-<section id="solution-7b-reading-the-scores" class="level3">
-<h3>Solution 7(b): Reading the Scores</h3>
+<section id="solution-7b-reading-the-weights" class="level3">
+<h3>Solution 7(b): Reading the Weights</h3>
 <div class="columns">
 <div class="column figure-col">
 <div class="center">
-<p><img src="fig06.svg?v=b4d2bd87" alt="Flow diagram for read_scores(scores, max): n = 0, read value, then a diamond &quot;value &gt;= 0 &amp;&amp; n &lt; max?&quot;. True leads to the loop body: scores[n] = value, n = n + 1, read value, and back to the diamond. False leads to return n." class="diagram" loading="lazy"
-width="434" /></p>
+<p><img src="fig06.svg?v=9e6303cf" alt="Flow diagram for read_weights(weights, max): read n, then a diamond &quot;n &gt; max?&quot;; True sets n = max. Then i = 0 and a diamond &quot;i &lt; n?&quot;. True leads to the loop body: read weights[i], i = i + 1, and back to the diamond. False leads to return n." class="diagram" loading="lazy"
+width="422" /></p>
 </div>
 </div><div class="column">
 <ul>
-<li><p>The first value is read <span class="alert">before</span> the
-loop, so the diamond has something to test; the body reads the next
-one</p></li>
-<li><p>The diamond checks <span class="alert">both</span> ways to stop:
-a negative score, or a full array</p></li>
+<li><p>Read the count first, and <span class="alert">cut it</span> to
+<code class="sourceCode c">max</code>, so the loop can’t write past the
+end of the array</p></li>
+<li><p>Then a counting loop reads exactly <code
+class="sourceCode c">n</code> weights: the start before the diamond, the
+update at the end of the body</p></li>
 <li><p>The dashed box goes around the body, not the diamond</p></li>
 </ul>
 </div>
@@ -838,16 +838,17 @@ a negative score, or a full array</p></li>
 <div class="columns">
 <div class="column figure-col">
 <div class="center">
-<p><img src="fig07.svg?v=5dd03f98" alt="Flow diagram for main(): Start, call box n = read_scores(scores, 20), then a diamond &quot;n == 0?&quot;. True prints &quot;No scores.&quot; and goes to Stop. False runs call boxes avg = average(scores, n) and above = count_above(scores, n, avg), prints avg and above, then Stop." class="diagram" loading="lazy"
-width="484" /></p>
+<p><img src="fig07.svg?v=d23cad22" alt="Flow diagram for main(): Start, call box n = read_weights(weights, 50), then a diamond &quot;n &lt;= 0?&quot;. True prints &quot;No tomatoes.&quot; and goes to Stop. False runs call boxes big = count_heavy(weights, n, 150) and top = heaviest(weights, n), prints big, n and top, then Stop." class="diagram" loading="lazy"
+width="498" /></p>
 </div>
 </div><div class="column">
 <ul>
-<li><p>Each call is a function-call box, in an order that works: the
-average comes before counting</p></li>
+<li><p>Each call is a function-call box</p></li>
 <li><p><code
-class="sourceCode c">n <span class="op">==</span> <span class="dv">0</span><span class="op">?</span></code>
-stops a division by zero when the first score is negative</p></li>
+class="sourceCode c">n <span class="op">&lt;=</span> <span class="dv">0</span><span class="op">?</span></code>
+matters: with no tomatoes, <code
+class="sourceCode c">heaviest<span class="op">()</span></code> would
+read a weight that was never typed in</p></li>
 <li><p><code class="sourceCode c">main<span class="op">()</span></code>
 only calls and prints: the work is in the functions</p></li>
 </ul>
@@ -858,20 +859,17 @@ only calls and prints: the work is in the functions</p></li>
 <h3>Solution 7(d): Test</h3>
 <ul>
 <li><p><strong>An ordinary test:</strong> <code
-class="text">60 80 -1</code> gives <code
-class="text">Average: 70.00</code> and <code
-class="text">1 above average</code></p></li>
+class="text">3 200 100 150</code> gives <code
+class="text">2 of 3 weigh 150 g or more</code> and <code
+class="text">Heaviest: 200 g</code></p></li>
 <li><p><strong>Edge cases</strong>, any one of:</p>
 <ul>
-<li><p><code class="text">-1</code> straight away: no scores, so the
-program must not divide by 0</p></li>
-<li><p>All scores equal, <code class="text">50 50 -1</code>: <code
-class="text">0 above average</code>, since none is
-<em>above</em></p></li>
-<li><p>Exactly 20 scores, or more than 20 before the negative
-one</p></li>
-<li><p>A score of 0, which counts: only a <em>negative</em> number
-stops</p></li>
+<li><p>A count of <code class="text">0</code>: <code
+class="text">No tomatoes.</code></p></li>
+<li><p>None heavy enough, <code class="text">2 90 140</code>: <code
+class="text">0 of 2 weigh 150 g or more</code></p></li>
+<li><p>A count over 50: only the first 50 weights are read</p></li>
+<li><p>A tomato of exactly 150 g, which counts (“or more”)</p></li>
 </ul></li>
 <li><p>Work out the expected output <span class="alert">before</span>
 you run the program; otherwise the test checks nothing</p></li>
