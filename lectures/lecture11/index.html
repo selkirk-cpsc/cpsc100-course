@@ -195,8 +195,9 @@
 <ul>
 <li><a href="#week-by-week-recap"
 id="toc-week-by-week-recap">Week-by-Week Recap</a></li>
-<li><a href="#practice-problems" id="toc-practice-problems">Practice
-Problems</a></li>
+<li><a href="#worked-example-designing-a-program"
+id="toc-worked-example-designing-a-program">Worked Example: Designing a
+Program</a></li>
 <li><a href="#questions" id="toc-questions">Questions?</a></li>
 </ul>
 </nav>
@@ -246,6 +247,22 @@ class="sourceCode c"><span class="dt">char</span> <span class="op">*</span></cod
 </div>
 <p>Material <strong>not</strong> on this midterm: Week 10 (passing
 pointers, arrays and strings <em>into</em> functions).</p>
+</section>
+<section id="how-to-use-the-review-sheet" class="level3">
+<h3>How to Use the Review Sheet</h3>
+<p>Work through the <span class="alert">Midterm 2 Review</span> sheet in
+class today. Its 11 sections cover every kind of question on the
+midterm.</p>
+<ul>
+<li><p><strong>Try first, on paper.</strong> Close your notes; the
+midterm has no compiler to catch mistakes</p></li>
+<li><p><strong>Then check:</strong> with the answer key, or by typing
+the code in and running it</p></li>
+<li><p><strong>Keep a mistakes list</strong>, and redo those problems a
+few days later</p></li>
+<li><p><strong>Draw the memory diagram</strong> whenever a pointer
+question gets confusing, and update it one line at a time</p></li>
+</ul>
 </section>
 <section id="week-6-arrays-declaration-and-indexing" class="level3">
 <h3>Week 6: Arrays; Declaration and Indexing</h3>
@@ -567,482 +584,162 @@ class="sourceCode c"><span class="op">*</span></code>, you change the
 variable it points at.</p>
 </section>
 </section>
-<section id="practice-problems" class="level2">
-<h2>Practice Problems</h2>
-<section id="problem-1-array-bounds" class="level3">
-<h3>Problem 1: Array Bounds</h3>
-<p>What is wrong with this code?</p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> scores<span class="op">[</span><span class="dv">10</span><span class="op">];</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    scores<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-1-array-bounds" class="level3">
-<h3>Solution 1: Array Bounds</h3>
-<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> scores<span class="op">[</span><span class="dv">10</span><span class="op">];</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">10</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span> </span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// </span><span class="al">BUG</span><span class="co">: i reaches 10</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    scores<span class="op">[</span>i<span class="op">]</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Valid indices for <code
-class="sourceCode c">scores<span class="op">[</span><span class="dv">10</span><span class="op">]</span></code>
-run <span class="alert">0 to 9</span>. When <code
-class="sourceCode c">i</code> is <code
-class="sourceCode c"><span class="dv">10</span></code>, <code
-class="sourceCode c">scores<span class="op">[</span><span class="dv">10</span><span class="op">]</span></code>
-writes one element past the end of the array
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\rightarrow</annotation></semantics></math>
-undefined behavior, not a compile error. Fix: <code
-class="sourceCode c">i <span class="op">&lt;</span> <span class="dv">10</span></code>.</p>
-</section>
-<section id="problem-2-used-before-declared" class="level3">
-<h3>Problem 2: Used Before Declared</h3>
-<p>Why does this fail to compile?</p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> result <span class="op">=</span> square<span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> result<span class="op">);</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> square<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> n<span class="op">;</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-2-used-before-declared" class="level3">
-<h3>Solution 2: Used Before Declared</h3>
-<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> square<span class="op">(</span><span class="dt">int</span> n<span class="op">);</span>   <span class="co">// FIX: prototype before main()</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> result <span class="op">=</span> square<span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> result<span class="op">);</span></span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> square<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">*</span> n<span class="op">;</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>The compiler hasn’t seen <span class="alert">anything</span> about
-<code class="sourceCode c">square</code> (not a prototype, not a
-definition) by the time <code
-class="sourceCode c">main<span class="op">()</span></code> calls it. A
-prototype above <code
-class="sourceCode c">main<span class="op">()</span></code> fixes this
-regardless of where the definition appears later.</p>
-</section>
-<section id="problem-3-pass-by-value" class="level3">
-<h3>Problem 3: Pass-by-Value</h3>
-<p>What does this print?</p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> triple<span class="op">(</span><span class="dt">int</span> n<span class="op">);</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    triple<span class="op">(</span>x<span class="op">);</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> x<span class="op">);</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> triple<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="dv">3</span><span class="op">*</span>n<span class="op">;</span></span>
-<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-3-pass-by-value" class="level3">
-<h3>Solution 3: Pass-by-Value</h3>
-<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> triple<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> <span class="dv">3</span><span class="op">*</span>n<span class="op">;</span>   <span class="co">// changes only the local copy</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Prints <span class="alert">5</span>, not 15. <code
-class="sourceCode c">n</code> is a copy of <code
-class="sourceCode c">x</code>; C always passes by value. Fix, if a new
-value is wanted, <span class="alert">return</span> it:</p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> triple<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> </span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">3</span><span class="op">*</span>n<span class="op">;</span> </span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>and store it with <code
-class="sourceCode c">x <span class="op">=</span> triple<span class="op">(</span>x<span class="op">);</span></code>.</p>
-</section>
-<section id="problem-4-missing-null-check" class="level3">
-<h3>Problem 4: Missing <code>NULL</code> Check</h3>
-<p>What happens when this runs?</p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> NULL<span class="op">;</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span></span></code></pre></div>
-</section>
-<section id="solution-4-missing-null-check" class="level3">
-<h3>Solution 4: Missing <code>NULL</code> Check</h3>
-<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> NULL<span class="op">;</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span>   <span class="co">// no NULL check!</span></span></code></pre></div>
-<p><span class="alert">Segmentation fault</span>: <code
-class="sourceCode c"><span class="op">*</span>p</code> dereferences an
-address that points nowhere valid, and the OS kills the program
-immediately. Fix:</p>
-<div class="sourceCode" id="cb24"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>p <span class="op">!=</span> NULL<span class="op">)</span> <span class="op">{</span> </span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>  printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">);</span> <span class="op">}</span></span></code></pre></div>
-<p>Always check before dereferencing.</p>
-</section>
-<section id="problem-5-2d-array-traversal" class="level3">
-<h3>Problem 5: 2D Array Traversal</h3>
-<p>What is wrong with this code, meant to print a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>×</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">3\times2</annotation></semantics></math>
-grid (3 rows, 2 columns)?</p>
-<div class="sourceCode" id="cb25"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> grid<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span><span class="dv">2</span><span class="op">},{</span><span class="dv">3</span><span class="op">,</span><span class="dv">4</span><span class="op">},{</span><span class="dv">5</span><span class="op">,</span><span class="dv">6</span><span class="op">}};</span></span>
-<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> col <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> col <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> col<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> grid<span class="op">[</span>row<span class="op">][</span>col<span class="op">]);</span></span>
-<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-5-2d-array-traversal" class="level3">
-<h3>Solution 5: 2D Array Traversal</h3>
-<div class="sourceCode" id="cb26"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> grid<span class="op">[</span><span class="dv">3</span><span class="op">][</span><span class="dv">2</span><span class="op">]</span> <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span><span class="dv">2</span><span class="op">},{</span><span class="dv">3</span><span class="op">,</span><span class="dv">4</span><span class="op">},{</span><span class="dv">5</span><span class="op">,</span><span class="dv">6</span><span class="op">}};</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> row<span class="op">++)</span> <span class="op">{</span>   </span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">// </span><span class="al">BUG</span><span class="co">: swapped bounds</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> col <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> col <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> col<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> grid<span class="op">[</span>row<span class="op">][</span>col<span class="op">]);</span></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>The outer loop bound must match the <span class="alert">row</span>
-count (3) and the inner loop bound must match the <span
-class="alert">column</span> count (2); they were swapped. This both
-misses row 2 entirely and reads <code
-class="sourceCode c">grid<span class="op">[</span><span class="dv">0</span><span class="op">][</span><span class="dv">2</span><span class="op">]</span></code>/<code
-class="sourceCode c">grid<span class="op">[</span><span class="dv">1</span><span class="op">][</span><span class="dv">2</span><span class="op">]</span></code>,
-which are out of bounds. Fix: <code
-class="sourceCode c">row <span class="op">&lt;</span> <span class="dv">3</span></code>
-outer, <code
-class="sourceCode c">col <span class="op">&lt;</span> <span class="dv">2</span></code>
-inner.</p>
-</section>
-<section id="problem-6-pointer-arithmetic" class="level3">
-<h3>Problem 6: Pointer Arithmetic</h3>
-<p>What does this print?</p>
-<div class="sourceCode" id="cb27"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> vals<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">40</span><span class="op">,</span> <span class="dv">50</span><span class="op">};</span></span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> vals <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">,</span> <span class="op">*(</span>p <span class="op">+</span> <span class="dv">2</span><span class="op">));</span></span>
-<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>p<span class="op">++;</span></span>
-<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>p<span class="op">,</span> vals<span class="op">[</span><span class="dv">4</span><span class="op">]</span> <span class="op">-</span> <span class="op">*</span>p<span class="op">);</span></span></code></pre></div>
-</section>
-<section id="solution-6-pointer-arithmetic" class="level3">
-<h3>Solution 6: Pointer Arithmetic</h3>
-<pre class="text"><code>20 40
-30 20</code></pre>
-<ul>
-<li><p><code
-class="sourceCode c">vals <span class="op">+</span> <span class="dv">1</span></code>
-is the address of <code
-class="sourceCode c">vals<span class="op">[</span><span class="dv">1</span><span class="op">]</span></code>,
-so <code class="sourceCode c"><span class="op">*</span>p</code> is 20
-and <code
-class="sourceCode c"><span class="op">*(</span>p <span class="op">+</span> <span class="dv">2</span><span class="op">)</span></code>
-is <code
-class="sourceCode c">vals<span class="op">[</span><span class="dv">3</span><span class="op">]</span></code>,
-40</p></li>
-<li><p>After <code
-class="sourceCode c">p<span class="op">++</span></code>, <code
-class="sourceCode c">p</code> points at <code
-class="sourceCode c">vals<span class="op">[</span><span class="dv">2</span><span class="op">]</span></code>:
-<code class="sourceCode c"><span class="op">*</span>p</code> is 30, and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mo>−</mo><mn>30</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">50 - 30 = 20</annotation></semantics></math></p></li>
-<li><p><code
-class="sourceCode c"><span class="op">*(</span>p <span class="op">+</span> i<span class="op">)</span></code>
-counts <code class="sourceCode c">i</code> elements from wherever <code
-class="sourceCode c">p</code> points <em>now</em></p></li>
-</ul>
-</section>
-<section id="problem-7-static-local-variables" class="level3">
-<h3>Problem 7: <code>static</code> Local Variables</h3>
-<p>How many times does this print, and what values?</p>
-<div class="sourceCode" id="cb29"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> count_calls<span class="op">(</span><span class="dt">void</span><span class="op">);</span></span>
-<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>    count_calls<span class="op">();</span></span>
-<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>    count_calls<span class="op">();</span></span>
-<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>    count_calls<span class="op">();</span></span>
-<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> count_calls<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">static</span> <span class="dt">int</span> calls <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a>    calls<span class="op">++;</span></span>
-<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> calls<span class="op">);</span></span>
-<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-7-static-local-variables" class="level3">
-<h3>Solution 7: <code>static</code> Local Variables</h3>
-<p>Prints <span class="alert">1, 2, 3</span>, not <code
-class="sourceCode c"><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">1</span></code>.
-<code class="sourceCode c">calls</code> is initialized to <code
-class="sourceCode c"><span class="dv">0</span></code> only on the <span
-class="alert">first</span> call; every later call reuses the <span
-class="alert">same</span> <code class="sourceCode c">calls</code>
-instead of resetting it, because a <code
-class="sourceCode c"><span class="dt">static</span></code> local
-persists between calls instead of being destroyed when the function
-returns.</p>
-</section>
-<section id="problem-8-what-do-i-do" class="level3">
-<h3>Problem 8: What Do I Do?</h3>
-<p>This function has no useful name.</p>
-<div class="sourceCode" id="cb30"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> what_do_i_do<span class="op">(</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>x <span class="op">*</span> x <span class="op">&lt;=</span> n<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>        x<span class="op">++;</span></span>
-<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> x <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>For the call <code
-class="sourceCode c">what_do_i_do<span class="op">(</span><span class="dv">30</span><span class="op">)</span></code>:</p>
+<section id="worked-example-designing-a-program" class="level2">
+<h2>Worked Example: Designing a Program</h2>
+<section id="designing-before-coding" class="level3">
+<h3>Designing Before Coding</h3>
+<p>One midterm question gives you a problem in plain English and asks
+you to <span class="alert">design</span> the program, not write it in
+C.</p>
 <ol>
-<li><p>What does it return?</p></li>
-<li><p>In one sentence, what does the function do?</p></li>
-<li><p>What are its parameters and its local variables?</p></li>
-<li><p>Suggest a better name.</p></li>
+<li><p><strong>Plan:</strong> which functions would you write? Give each
+one’s <span class="alert">prototype</span> and say what it does. <code
+class="sourceCode c">main<span class="op">()</span></code> does no
+calculating</p></li>
+<li><p><strong>Draw:</strong> a flow diagram for the inside of a
+function, from an oval with its name and parameters to an oval with
+<code
+class="sourceCode c"><span class="cf">return</span></code></p></li>
+<li><p><strong>Draw:</strong> a flow diagram for <code
+class="sourceCode c">main<span class="op">()</span></code>, from Start
+to Stop. Each call is a <span class="alert">function-call box</span>: a
+box holding the call, such as <code
+class="sourceCode c">spaces <span class="op">=</span> count_free<span class="op">(</span>lot<span class="op">)</span></code></p></li>
+<li><p><strong>Test:</strong> choose inputs, and the output you expect
+for each. Include an <span class="alert">edge case</span>: an input
+where a careless program could go wrong</p></li>
 </ol>
 </section>
-<section id="solution-8-what-do-i-do" class="level3">
-<h3>Solution 8: What Do I Do?</h3>
-<ol>
-<li><p>Returns <span class="alert">5</span>. <code
-class="sourceCode c">x</code> counts up while <code
-class="sourceCode c">x <span class="op">*</span> x <span class="op">&lt;=</span> <span class="dv">30</span></code>:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>×</mo><mn>5</mn><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">5 \times 5 = 25</annotation></semantics></math>
-passes,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><mn>6</mn><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">6 \times 6 = 36</annotation></semantics></math>
-fails, so the loop stops at 6 and returns
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">6 - 1</annotation></semantics></math>.</p></li>
-<li><p>It finds the largest whole number whose square is at most <code
-class="sourceCode c">n</code>: the whole-number square root.</p></li>
-<li><p>Parameter: <code class="sourceCode c">n</code>. Local variable:
-<code class="sourceCode c">x</code>.</p></li>
-<li><p><code
-class="sourceCode c">int_sqrt<span class="op">(..)</span></code></p></li>
-</ol>
-<p><span class="alert">Tip:</span> trace it with a small input first,
-writing down each variable’s value on every pass, then look for the
-pattern.</p>
-</section>
-<section id="problem-9-flow-diagram-with-a-function-call"
-class="level3">
-<h3>Problem 9: Flow Diagram with a Function Call</h3>
-<p>The function from Problem 8, renamed <code
-class="sourceCode c">int_sqrt<span class="op">(</span>n<span class="op">)</span></code>,
-is ready to use. Draw the <span class="alert">top-level</span> flow
-diagram for this program:</p>
+<section id="example-a-parking-garage" class="level3">
+<h3>Example: A Parking Garage</h3>
+<p>A garage has <span class="alert">4 levels</span> of <span
+class="alert">6 spaces</span>. As each car parks, the attendant types
+its level and space (both counted from 1), and types <code
+class="text">0 0</code> when done.</p>
 <ul>
-<li><p>It has an array <code
-class="sourceCode c"><span class="dt">int</span> nums<span class="op">[</span><span class="dv">5</span><span class="op">]</span> <span class="op">=</span> <span class="op">{</span><span class="dv">16</span><span class="op">,</span> <span class="dv">20</span><span class="op">,</span> <span class="dv">49</span><span class="op">,</span> <span class="dv">50</span><span class="op">,</span> <span class="dv">81</span><span class="op">};</span></code></p></li>
-<li><p>For each element, it calls <code
-class="sourceCode c">int_sqrt<span class="op">()</span></code> <span
-class="alert">once</span> and saves the result in <code
-class="sourceCode c">r</code></p></li>
-<li><p>If <code
-class="sourceCode c">r <span class="op">*</span> r</code> equals the
-element, it prints the element (a perfect square)</p></li>
+<li><p>A space that doesn’t exist: print <code
+class="text">No such space</code></p></li>
+<li><p>A space that’s already taken: print <code
+class="text">Already taken</code></p></li>
 </ul>
-<p>Use a <code class="sourceCode c"><span class="cf">for</span></code>
-loop, a function-call box, and a dashed box around the loop body. What
-does the program print?</p>
+<p>Then it prints a map, one line per level (<code class="text">X</code>
+taken, <code class="text">.</code> free), and how many spaces are
+free.</p>
+<div class="columns">
+<div class="column">
+<p>For <code class="text">1 1 2 3 1 1 5 2 2 6 0 0</code>, it prints:</p>
+</div><div class="column">
+<pre class="text"><code>Already taken
+No such space
+X.....
+..X..X
+......
+......
+Free spaces: 21</code></pre>
+</div>
+</div>
 </section>
-<section id="solution-9-flow-diagram-with-a-function-call"
-class="level3">
-<h3>Solution 9: Flow Diagram with a Function Call</h3>
+<section id="step-1-plan" class="level3">
+<h3>Step 1: Plan</h3>
+<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">// reads level and space until 0 0; marks each space taken</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> park_cars<span class="op">(</span><span class="dt">int</span> lot<span class="op">[</span><span class="dv">4</span><span class="op">][</span><span class="dv">6</span><span class="op">]);</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">// prints one line per level: X for taken, . for free</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_lot<span class="op">(</span><span class="dt">int</span> lot<span class="op">[</span><span class="dv">4</span><span class="op">][</span><span class="dv">6</span><span class="op">]);</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co">// returns how many spaces are free</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_free<span class="op">(</span><span class="dt">int</span> lot<span class="op">[</span><span class="dv">4</span><span class="op">][</span><span class="dv">6</span><span class="op">]);</span></span></code></pre></div>
+<ul>
+<li><p>Each function does <span class="alert">one job</span>; <code
+class="sourceCode c">main<span class="op">()</span></code> only
+declares, calls and prints</p></li>
+<li><p>The garage is a <span class="alert">2D array</span>: <code
+class="sourceCode c">lot<span class="op">[</span>level<span class="op">][</span>space<span class="op">]</span></code>,
+0 for free and 1 for taken</p></li>
+<li><p>An array is passed as its <span class="alert">address</span>
+(Week 9), so <code
+class="sourceCode c">park_cars<span class="op">()</span></code> changes
+<code class="sourceCode c">main<span class="op">()</span></code>’s <code
+class="sourceCode c">lot</code>, with no <code
+class="sourceCode c"><span class="cf">return</span></code>
+value</p></li>
+</ul>
+</section>
+<section id="step-2-the-function-that-reads" class="level3">
+<h3>Step 2: The Function That Reads</h3>
+<div class="center">
+<p><img src="fig06.svg?v=247b0419" alt="Flow diagram for park_cars(lot): read level, space, then a diamond &quot;level != 0 || space != 0?&quot;. True leads to the loop body: a diamond &quot;level &lt; 1 || level &gt; 4 || space &lt; 1 || space &gt; 6?&quot; (True prints &quot;No such space&quot;); False leads to a diamond &quot;lot[level-1][space-1] == 1?&quot; (True prints &quot;Already taken&quot;; False sets lot[level-1][space-1] = 1). All three paths join at read level, space, and go back to the first diamond. False leads to return." class="diagram" loading="lazy"
+width="680" /></p>
+</div>
+</section>
+<section id="step-2-what-to-notice" class="level3">
+<h3>Step 2: What to Notice</h3>
+<ul>
+<li><p><strong>Stop only on <code class="text">0 0</code>:</strong>
+<code class="text">0 3</code> is a space that doesn’t exist, not the
+end. So the test is <code
+class="sourceCode c">level <span class="op">!=</span> <span class="dv">0</span> <span class="op">||</span> space <span class="op">!=</span> <span class="dv">0</span></code></p></li>
+<li><p><strong>Check the range <span class="alert">before</span> using
+the array:</strong> with level 5, <code
+class="sourceCode c">lot<span class="op">[</span><span class="dv">4</span><span class="op">][..]</span></code>
+is outside <code class="sourceCode c">lot</code>, and the program would
+write over memory it doesn’t own</p></li>
+<li><p><strong>Level 1 is row 0:</strong> subtract 1 from the level and
+the space for each index</p></li>
+<li><p><strong>Read once before the diamond</strong>, and again at the
+end of the body: the same pattern as any loop that runs until a stop
+value</p></li>
+</ul>
+</section>
+<section id="step-3-main" class="level3">
+<h3>Step 3: <code>main()</code></h3>
 <div class="columns">
 <div class="column figure-col">
 <div class="center">
-<p><img src="fig06.svg?v=a019cdeb" alt="Flow diagram with boxes: Start; Declare: int nums[5] = {...}, int r; Initialize counter: i = 0; i &lt; 5?; r = int_sqrt(nums[i]); r * r == nums[i]?; Print nums[i]; Update counter: i++; Stop" class="diagram" loading="lazy"
-width="530" /></p>
+<p><img src="fig07.svg?v=db3f637d" alt="Flow diagram for main(): Start, int lot[4][6] = {0}, then call boxes park_cars(lot), print_lot(lot) and spaces = count_free(lot), then print &quot;Free spaces: &quot; and spaces, then Stop." class="diagram" loading="lazy"
+width="334" /></p>
 </div>
 </div><div class="column">
 <ul>
-<li><p>The call box saves the result:<br />
-<code
-class="sourceCode c">r <span class="op">=</span> int_sqrt<span class="op">(</span>nums<span class="op">[</span>i<span class="op">])</span></code></p></li>
-<li><p>The <em>decision</em> uses <code class="sourceCode c">r</code>,
-so the function is called only once per element</p></li>
-<li><p>The top level doesn’t show <em>how</em> <code
-class="sourceCode c">int_sqrt</code> works. That is its own
-diagram</p></li>
-</ul>
-<p>Prints <span class="alert">16 49 81</span>.</p>
-</div>
-</div>
-</section>
-<section id="problem-10-a-2d-array-through-a-pointer" class="level3">
-<h3>Problem 10: A 2D Array Through a Pointer</h3>
-<p>What does this print?</p>
-<div class="sourceCode" id="cb31"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> seats<span class="op">[</span><span class="dv">2</span><span class="op">][</span><span class="dv">4</span><span class="op">]</span> <span class="op">=</span> <span class="op">{{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span></span>
-<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>                   <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">4</span><span class="op">}};</span></span>
-<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>seats<span class="op">[</span><span class="dv">0</span><span class="op">][</span><span class="dv">0</span><span class="op">];</span></span>
-<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*(</span>p <span class="op">+</span> <span class="dv">5</span><span class="op">),</span> <span class="op">*(</span>p <span class="op">+</span> <span class="dv">1</span> <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> <span class="dv">3</span><span class="op">));</span></span></code></pre></div>
-</section>
-<section id="solution-10-a-2d-array-through-a-pointer" class="level3">
-<h3>Solution 10: A 2D Array Through a Pointer</h3>
-<p>Output:</p>
-<pre class="text"><code>6 4</code></pre>
-<ul>
-<li><p>In memory, <code class="sourceCode c">seats</code> is one strip,
-row by row: <code class="text">3 0 5 1 2 6 0 4</code></p></li>
 <li><p><code
-class="sourceCode c">seats<span class="op">[</span>row<span class="op">][</span>col<span class="op">]</span></code>
-is at offset
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">row</mtext><mo>×</mo><mn>4</mn><mo>+</mo><mtext mathvariant="normal">col</mtext></mrow><annotation encoding="application/x-tex">\text{row} \times 4 + \text{col}</annotation></semantics></math>
-from <code class="sourceCode c">p</code>, because each row holds 4
-elements</p></li>
-<li><p>Offset 5 is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>4</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1 \times 4 + 1</annotation></semantics></math>:
-<code
-class="sourceCode c">seats<span class="op">[</span><span class="dv">1</span><span class="op">][</span><span class="dv">1</span><span class="op">]</span></code>,
-which is 6</p></li>
+class="sourceCode c"><span class="op">=</span> <span class="op">{</span><span class="dv">0</span><span class="op">}</span></code>
+starts every space free</p></li>
 <li><p><code
-class="sourceCode c"><span class="op">*(</span>p <span class="op">+</span> <span class="dv">1</span> <span class="op">*</span> <span class="dv">4</span> <span class="op">+</span> <span class="dv">3</span><span class="op">)</span></code>
-is offset 7: <code
-class="sourceCode c">seats<span class="op">[</span><span class="dv">1</span><span class="op">][</span><span class="dv">3</span><span class="op">]</span></code>,
-which is 4</p></li>
-</ul>
-</section>
-<section id="problem-11-one-loop-instead-of-two" class="level3">
-<h3>Problem 11: One Loop Instead of Two</h3>
-<p>This prints <code class="sourceCode c">seats</code> from Problem 10,
-one row per line:</p>
-<div class="sourceCode" id="cb33"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> r <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> r <span class="op">&lt;</span> <span class="dv">2</span><span class="op">;</span> r<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> c <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> c <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> c<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> seats<span class="op">[</span>r<span class="op">][</span>c<span class="op">]);</span></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Rewrite it as a <span class="alert">single</span> loop (no nested
-loops) that reads every element through
-<code>int *p = &amp;seats[0][0];</code> and prints exactly the same two
-lines.</p>
-</section>
-<section id="solution-11-one-loop-instead-of-two" class="level3">
-<h3>Solution 11: One Loop Instead of Two</h3>
-<div class="sourceCode" id="cb34"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> <span class="op">*</span>p <span class="op">=</span> <span class="op">&amp;</span>seats<span class="op">[</span><span class="dv">0</span><span class="op">][</span><span class="dv">0</span><span class="op">];</span></span>
-<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">2</span> <span class="op">*</span> <span class="dv">4</span><span class="op">;</span> i<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> &quot;</span><span class="op">,</span> <span class="op">*(</span>p <span class="op">+</span> i<span class="op">));</span></span>
-<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">((</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">%</span> <span class="dv">4</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span>  <span class="co">// a full row printed</span></span>
-<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>        printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<ul>
-<li><p>One loop visits all
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo><mn>4</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2 \times 4 = 8</annotation></semantics></math>
-elements in memory order</p></li>
+class="sourceCode c">park_cars<span class="op">()</span></code> and
+<code class="sourceCode c">print_lot<span class="op">()</span></code>
+return nothing, so their boxes have no <code
+class="sourceCode c"><span class="op">=</span></code></p></li>
 <li><p><code
-class="sourceCode c">i <span class="op">+</span> <span class="dv">1</span></code>
-is how many elements have been printed so far. When it is a multiple of
-4, a whole row is done: print the newline there</p></li>
+class="sourceCode c">count_free<span class="op">()</span></code> returns
+a value: save it in a variable, then print it</p></li>
 </ul>
+</div>
+</div>
 </section>
-<section id="problem-12-walking-a-string-with-a-pointer" class="level3">
-<h3>Problem 12: Walking a String with a Pointer</h3>
-<p>What does this print? (<code
-class="sourceCode c"><span class="op">&lt;</span>ctype<span class="op">.</span>h<span class="op">&gt;</span></code>
-is included.)</p>
-<div class="sourceCode" id="cb35"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> sign<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;Rm 204B, Bldg 7!&quot;</span><span class="op">;</span></span>
-<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> sign<span class="op">;</span></span>
-<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> upper <span class="op">=</span> <span class="dv">0</span><span class="op">,</span> punct <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>isupper<span class="op">(*</span>p<span class="op">))</span></span>
-<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>        upper<span class="op">++;</span></span>
-<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>ispunct<span class="op">(*</span>p<span class="op">))</span></span>
-<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a>        punct<span class="op">++;</span></span>
-<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a>    p<span class="op">++;</span></span>
-<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st"> </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> upper<span class="op">,</span> punct<span class="op">);</span></span></code></pre></div>
-</section>
-<section id="solution-12-walking-a-string-with-a-pointer"
-class="level3">
-<h3>Solution 12: Walking a String with a Pointer</h3>
-<p>Output:</p>
-<pre class="text"><code>3 2</code></pre>
+<section id="step-4-test" class="level3">
+<h3>Step 4: Test</h3>
 <ul>
-<li><p>Upper case: <code
-class="sourceCode c"><span class="ch">&#39;R&#39;</span></code>, the
-<code class="sourceCode c"><span class="ch">&#39;B&#39;</span></code> in
-<code class="text">204B</code>, and the <code
-class="sourceCode c"><span class="ch">&#39;B&#39;</span></code> in <code
-class="text">Bldg</code></p></li>
-<li><p>Punctuation: <code
-class="sourceCode c"><span class="ch">&#39;,&#39;</span></code> and
-<code class="sourceCode c"><span class="ch">&#39;!&#39;</span></code>;
-digits and spaces count as neither</p></li>
-<li><p><code class="sourceCode c"><span class="op">*</span>p</code> is
-the character <code class="sourceCode c">p</code> points at; <code
-class="sourceCode c">p<span class="op">++</span></code> moves to the
-next one</p></li>
-<li><p>The loop stops at the <code class="text">'\0'</code>, which is
-never counted</p></li>
+<li><p><strong>An ordinary test:</strong> <code
+class="text">1 1 2 3 1 1 5 2 2 6 0 0</code> gives <code
+class="text">Already taken</code>, <code
+class="text">No such space</code>, the map, and <code
+class="text">Free spaces: 21</code></p></li>
+<li><p><strong>Edge cases:</strong></p>
+<ul>
+<li><p><code class="text">0 0</code> straight away: an empty map and
+<code class="text">Free spaces: 24</code></p></li>
+<li><p>On the limits, <code class="text">0 3 1 7 4 6 0 0</code>: <code
+class="text">No such space</code> twice; 4 6 is the last space and is
+taken. <code class="text">Free spaces: 23</code></p></li>
+<li><p>Every space taken: <code
+class="text">Free spaces: 0</code></p></li>
+</ul></li>
+<li><p>Edge cases come from the <span class="alert">problem</span>: the
+stop value, the first and last spaces, and an empty or full
+garage</p></li>
 </ul>
-</section>
-<section id="problem-13-a-pointer-walk-in-memory" class="level3">
-<h3>Problem 13: A Pointer Walk in Memory</h3>
-<p>(<code
-class="sourceCode c"><span class="op">&lt;</span>ctype<span class="op">.</span>h<span class="op">&gt;</span></code>
-is included.)</p>
-<div class="sourceCode" id="cb37"><pre
-class="sourceCode numberSource c numberLines"><code class="sourceCode c"><span id="cb37-1"><a href="#cb37-1"></a><span class="dt">char</span> word<span class="op">[]</span> <span class="op">=</span> <span class="st">&quot;pin&quot;</span><span class="op">;</span></span>
-<span id="cb37-2"><a href="#cb37-2"></a><span class="dt">char</span> <span class="op">*</span>p <span class="op">=</span> word<span class="op">;</span></span>
-<span id="cb37-3"><a href="#cb37-3"></a></span>
-<span id="cb37-4"><a href="#cb37-4"></a><span class="cf">while</span> <span class="op">(*</span>p <span class="op">!=</span> <span class="ch">&#39;</span><span class="sc">\0</span><span class="ch">&#39;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb37-5"><a href="#cb37-5"></a>    <span class="op">*</span>p <span class="op">=</span> toupper<span class="op">(*</span>p<span class="op">);</span></span>
-<span id="cb37-6"><a href="#cb37-6"></a>    p<span class="op">++;</span></span>
-<span id="cb37-7"><a href="#cb37-7"></a><span class="op">}</span></span>
-<span id="cb37-8"><a href="#cb37-8"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%s\n</span><span class="st">&quot;</span><span class="op">,</span> word<span class="op">);</span></span></code></pre></div>
-<ol>
-<li><p>Draw the memory diagram after line 2. <code
-class="sourceCode c">word</code> starts at <code
-class="text">0x7ffe20</code>, and <code class="sourceCode c">p</code> is
-at <code class="text">0x7ffe28</code>.</p></li>
-<li><p>Redraw it after each pass of the loop.</p></li>
-<li><p>Where does <code class="sourceCode c">p</code> point when the
-loop ends? What is printed?</p></li>
-</ol>
-</section>
-<section id="solution-13-a-pointer-walk-in-memory" class="level3">
-<h3>Solution 13: A Pointer Walk in Memory</h3>
-<p><strong>After line 2:</strong> each <code
-class="sourceCode c"><span class="dt">char</span></code> takes <span
-class="alert">1 byte</span>, so the addresses go up by 1. <code
-class="sourceCode c">p</code> holds <code class="text">0x7ffe20</code>,
-the address of <code
-class="sourceCode c">word<span class="op">[</span><span class="dv">0</span><span class="op">]</span></code>.</p>
-<div class="center">
-<p><img src="fig07.svg?v=5ff429a7" alt="Memory diagram after line 2: word holds &#x27;p&#x27; &#x27;i&#x27; &#x27;n&#x27; &#x27;\0&#x27; at 0x7ffe20 to 0x7ffe23; p holds 0x7ffe20 and points at word[0]" class="diagram" loading="lazy"
-width="520" /></p>
-</div>
-<p><strong>Pass 1:</strong> <code
-class="sourceCode c"><span class="op">*</span>p <span class="op">=</span> toupper<span class="op">(*</span>p<span class="op">)</span></code>
-changes <code
-class="sourceCode c"><span class="ch">&#39;p&#39;</span></code> to <code
-class="sourceCode c"><span class="ch">&#39;P&#39;</span></code>, then
-<code class="sourceCode c">p<span class="op">++</span></code> moves
-<code class="sourceCode c">p</code> <span class="alert">one byte</span>
-to <code
-class="sourceCode c">word<span class="op">[</span><span class="dv">1</span><span class="op">]</span></code>.</p>
-<div class="center">
-<p><img src="fig08.svg?v=c2dc8081" alt="Memory diagram after pass 1: word holds &#x27;P&#x27; &#x27;i&#x27; &#x27;n&#x27; &#x27;\0&#x27;; p holds 0x7ffe21 and points at word[1]" class="diagram" loading="lazy"
-width="520" /></p>
-</div>
-<p><strong>Pass 2:</strong> <code
-class="sourceCode c"><span class="ch">&#39;i&#39;</span></code> becomes
-<code class="sourceCode c"><span class="ch">&#39;I&#39;</span></code>,
-and <code class="sourceCode c">p</code> moves to <code
-class="sourceCode c">word<span class="op">[</span><span class="dv">2</span><span class="op">]</span></code>.</p>
-<div class="center">
-<p><img src="fig09.svg?v=022e31ef" alt="Memory diagram after pass 2: word holds &#x27;P&#x27; &#x27;I&#x27; &#x27;n&#x27; &#x27;\0&#x27;; p holds 0x7ffe22 and points at word[2]" class="diagram" loading="lazy"
-width="520" /></p>
-</div>
-<p><strong>Pass 3:</strong> <code
-class="sourceCode c"><span class="ch">&#39;n&#39;</span></code> becomes
-<code class="sourceCode c"><span class="ch">&#39;N&#39;</span></code>,
-and <code class="sourceCode c">p</code> moves to <code
-class="sourceCode c">word<span class="op">[</span><span class="dv">3</span><span class="op">]</span></code>.</p>
-<div class="center">
-<p><img src="fig10.svg?v=a7c4b7e8" alt="Memory diagram after pass 3: word holds &#x27;P&#x27; &#x27;I&#x27; &#x27;N&#x27; &#x27;\0&#x27;; p holds 0x7ffe23 and points at the null terminator, word[3]" class="diagram" loading="lazy"
-width="520" /></p>
-</div>
-<p>Now <code class="sourceCode c"><span class="op">*</span>p</code> is
-<code class="text">'\0'</code>, so the loop stops with <code
-class="sourceCode c">p</code> pointing at the <span class="alert">null
-terminator</span>. Prints <span class="alert">PIN</span>.</p>
+<p>For more practice with flow diagrams and function calls, see Section
+5 (Flow Diagrams) on the review sheet.</p>
 </section>
 </section>
 <section id="questions" class="level2">

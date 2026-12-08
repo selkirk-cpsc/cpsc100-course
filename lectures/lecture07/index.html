@@ -195,15 +195,30 @@
 <ul>
 <li><a href="#week-by-week-recap"
 id="toc-week-by-week-recap">Week-by-Week Recap</a></li>
-<li><a href="#practice-problems" id="toc-practice-problems">Practice
-Problems</a></li>
-<li><a href="#common-mistakes" id="toc-common-mistakes">Common
-Mistakes</a></li>
+<li><a href="#worked-example-designing-a-program"
+id="toc-worked-example-designing-a-program">Worked Example: Designing a
+Program</a></li>
 <li><a href="#questions" id="toc-questions">Questions?</a></li>
 </ul>
 </nav>
 <section id="week-by-week-recap" class="level2">
 <h2>Week-by-Week Recap</h2>
+<section id="how-to-use-the-review-sheet" class="level3">
+<h3>How to Use the Review Sheet</h3>
+<p>Work through the <span class="alert">Midterm 1 Review</span> sheet in
+class today. Its 12 sections cover every kind of question on the
+midterm.</p>
+<ul>
+<li><p><strong>Try first, on paper.</strong> Close your notes; the
+midterm has no compiler to catch mistakes</p></li>
+<li><p><strong>Then check:</strong> with the answer key, or by typing
+the code in and running it</p></li>
+<li><p><strong>Keep a mistakes list</strong>, and redo those problems a
+few days later</p></li>
+<li><p><strong>Use everything from the course:</strong> redo tutorial
+and assignment questions from a blank page too</p></li>
+</ul>
+</section>
 <section id="week-1-programs-and-flow-diagrams" class="level3">
 <h3>Week 1: Programs and Flow Diagrams</h3>
 <div class="columns">
@@ -352,442 +367,127 @@ Init, test, body, update, then loop back.</p>
 </div>
 </section>
 </section>
-<section id="practice-problems" class="level2">
-<h2>Practice Problems</h2>
-<section id="problem-1-integer-division" class="level3">
-<h3>Problem 1: Integer Division</h3>
-<p>What does this print?</p>
-<div class="sourceCode" id="cb4"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total <span class="op">=</span> <span class="dv">17</span><span class="op">,</span> count <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> average <span class="op">=</span> total <span class="op">/</span> count<span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> average<span class="op">);</span></span></code></pre></div>
+<section id="worked-example-designing-a-program" class="level2">
+<h2>Worked Example: Designing a Program</h2>
+<section id="designing-before-coding" class="level3">
+<h3>Designing Before Coding</h3>
+<p>One midterm question gives you a problem in plain English and asks
+you to <span class="alert">design</span> the program, not write it in
+C.</p>
+<ol>
+<li><p><strong>Inputs, outputs and variables:</strong> what does the
+program read, what does it print, and which variables does it need? Say
+what each one is for</p></li>
+<li><p><strong>Draw:</strong> one flow diagram for the whole program,
+from Start to Stop. A rectangle for each step (declaring the variables
+too), a parallelogram for each input or output, a diamond with <span
+class="alert">True</span> and <span class="alert">False</span> arrows,
+and a dashed box around a loop body</p></li>
+<li><p><strong>Test:</strong> choose two inputs, and the output you
+expect for each. One must be an <span class="alert">edge case</span>: an
+input where a careless program could go wrong</p></li>
+</ol>
 </section>
-<section id="solution-1-integer-division" class="level3">
-<h3>Solution 1: Integer Division</h3>
-<div class="sourceCode" id="cb5"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total <span class="op">=</span> <span class="dv">17</span><span class="op">,</span> count <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> average <span class="op">=</span> total <span class="op">/</span> count<span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> average<span class="op">);</span></span></code></pre></div>
-<p>Prints <span class="alert"><code>3.00</code></span>, not
-<code>3.40</code>. <code
-class="sourceCode c">total <span class="op">/</span> count</code> is
-<span class="alert">integer division</span> – it computes <code
-class="sourceCode c"><span class="dv">3</span></code> <em>before</em>
-the result is ever stored in a <code
-class="sourceCode c"><span class="dt">float</span></code>. Fix: cast at
-least one operand, <code
-class="sourceCode c"><span class="op">(</span><span class="dt">float</span><span class="op">)</span>total <span class="op">/</span> count</code>.</p>
+<section id="example-a-speed-camera" class="level3">
+<h3>Example: A Speed Camera</h3>
+<p>A speed camera watches a <span class="alert">50 km/h</span> street.
+The officer types how many cars passed, then each car’s speed (a whole
+number of km/h). For each car the program prints:</p>
+<ul>
+<li><p><code class="text">OK</code> for 50 or less</p></li>
+<li><p><code class="text">Warning</code> for 51 to 60</p></li>
+<li><p><code class="text">Ticket</code> for over 60</p></li>
+</ul>
+<p>At the end, it prints how many tickets it gave.</p>
+<div class="columns">
+<div class="column">
+<p>For <code class="text">4 45 58 72 50</code>, it prints:</p>
+</div><div class="column">
+<pre class="text"><code>OK
+Warning
+Ticket
+OK
+Tickets: 1</code></pre>
+</div>
+</div>
 </section>
-<section id="problem-2-vs." class="level3">
-<h3>Problem 2: <code>=</code> vs. <code>==</code></h3>
-<p>What is wrong with this code?</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> age <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>age <span class="op">=</span> <span class="dv">18</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;You just turned 18!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<section id="step-1-inputs-outputs-and-variables" class="level3">
+<h3>Step 1: Inputs, Outputs and Variables</h3>
+<ul>
+<li><p><strong>Inputs:</strong> the number of cars, then one speed for
+each car</p></li>
+<li><p><strong>Outputs:</strong> <code class="text">OK</code>, <code
+class="text">Warning</code> or <code class="text">Ticket</code> for each
+car; then the number of tickets</p></li>
+<li><p><strong>Variables:</strong></p>
+<ul>
+<li><p><code class="sourceCode c">cars</code>: how many speeds to
+read</p></li>
+<li><p><code class="sourceCode c">speed</code>: the speed just
+read</p></li>
+<li><p><code class="sourceCode c">i</code>: how many cars have been read
+so far, starting at 0</p></li>
+<li><p><code class="sourceCode c">tickets</code>: tickets given so far,
+<span class="alert">starting at 0</span></p></li>
+</ul></li>
+</ul>
+<p>No variable for warnings: the program never prints how many there
+were.</p>
 </section>
-<section id="solution-2-vs." class="level3">
-<h3>Solution 2: <code>=</code> vs. <code>==</code></h3>
-<div class="sourceCode" id="cb7"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> age <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co">// </span><span class="al">BUG</span><span class="co">: assignment, not comparison</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>age <span class="op">=</span> <span class="dv">18</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;You just turned 18!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p><code
-class="sourceCode c">age <span class="op">=</span> <span class="dv">18</span></code>
-<span class="alert">assigns</span> <code
-class="sourceCode c"><span class="dv">18</span></code> to <code
-class="sourceCode c">age</code> and evaluates to <code
-class="sourceCode c"><span class="dv">18</span></code> (nonzero
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>→</mo><annotation encoding="application/x-tex">\to</annotation></semantics></math>
-true) – the message always prints, and <code
-class="sourceCode c">age</code> is overwritten. Fix: <code
-class="sourceCode c"><span class="cf">if</span> <span class="op">(</span>age <span class="op">==</span> <span class="dv">18</span><span class="op">)</span></code>.</p>
-</section>
-<section id="problem-3-off-by-one" class="level3">
-<h3>Problem 3: Off-By-One</h3>
-<p>How many times does <code>"Lap"</code> print, and is that correct for
-“run 4 laps”?</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> lap <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> lap <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> lap<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Lap </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> lap<span class="op">);</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-3-off-by-one" class="level3">
-<h3>Solution 3: Off-By-One</h3>
-<div class="sourceCode" id="cb9"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">// </span><span class="al">BUG</span><span class="co">: stops one short</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> lap <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> lap <span class="op">&lt;</span> <span class="dv">4</span><span class="op">;</span> lap<span class="op">++)</span> <span class="op">{</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Lap </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> lap<span class="op">);</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Prints <span class="alert">3</span> laps (1, 2, 3), not 4 – <code
-class="sourceCode c">lap <span class="op">&lt;</span> <span class="dv">4</span></code>
-stops before <code class="sourceCode c">lap</code> reaches <code
-class="sourceCode c"><span class="dv">4</span></code>. Fix: <code
-class="sourceCode c">lap <span class="op">&lt;=</span> <span class="dv">4</span></code>.</p>
-</section>
-<section id="problem-4-tracing-a-loop" class="level3">
-<h3>Problem 4: Tracing a Loop</h3>
+<section id="step-2-the-flow-diagram" class="level3">
+<h3>Step 2: The Flow Diagram</h3>
 <div class="columns">
 <div class="column figure-col">
 <div class="center">
-<p><img src="fig06.svg?v=adf01bd4" alt="Flow diagram with boxes: Start; Declare variables: int i, total = 0; i = 1; i &lt;= 6?; i % 2 == 0?; total = total + i; total = total - 1; i = i + 1; Print total; Stop; Loop body" class="diagram" loading="lazy"
-width="667" /></p>
+<p><img src="fig06.svg?v=3ad322df" alt="Flow diagram: Start, declare int cars, speed, i, tickets = 0, read cars, i = 0, then a diamond &quot;i &lt; cars?&quot;. True leads to the loop body: read speed, then a diamond &quot;speed &lt;= 50?&quot; (True prints &quot;OK&quot;); False leads to a diamond &quot;speed &lt;= 60?&quot; (True prints &quot;Warning&quot;); False prints &quot;Ticket&quot; and sets tickets = tickets + 1. All three paths join at i = i + 1 and go back to &quot;i &lt; cars?&quot;. False prints tickets, then Stop." class="diagram" loading="lazy"
+width="592" /></p>
 </div>
 </div><div class="column">
-<p>Each time the program reaches the <code>i &lt;= 6</code> diamond,
-write down <code class="sourceCode c">i</code>, <code
-class="sourceCode c">total</code>, and whether the condition is True or
-False.</p>
-<table>
-<thead>
-<tr class="header">
-<th style="text-align: center;">#</th>
-<th style="text-align: left;"><code>i</code></th>
-<th style="text-align: left;"><code>total</code></th>
-<th style="text-align: left;"><code>i &lt;= 6</code>?</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">1</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">2</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">3</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">4</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">5</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">6</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">7</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">8</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">9</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-</tbody>
-</table>
-<p>How many times does the body run?<br />
-What does it print?</p>
-</div>
-</div>
-</section>
-<section id="try-it-trace-a-new-loop-problem-4" class="level3">
-<h3>Try It: Trace a New Loop (Problem 4)</h3>
-<div class="tryit">
-<p>Practise on a new loop built like Problem 4. Fill in the trace table
-on the page, then step through the diagram: it checks each row of your
-table as the program reaches the test.</p>
-<div class="center">
-<p><span><a
-href="https://selkirk-cpsc.github.io/cpsc100-course/demos/review-loop-trace/"
-class="demo-link" target="_blank"
-rel="noopener"><code>selkirk-cpsc.github.io/cpsc100-course/demos/review-loop-trace/</code></a></span></p>
-</div>
 <ul>
-<li><p>Did you write a row for the <span class="alert">last</span>
-check, where <code
-class="sourceCode c">i <span class="op">&lt;=</span> <span class="dv">5</span></code>
-is False?</p></li>
-<li><p>Change the <code>5</code> to <code>0</code>: how many times does
-the loop body run now?</p></li>
+<li><p>A counting loop: <code
+class="sourceCode c">i <span class="op">=</span> <span class="dv">0</span></code>
+before the diamond, <code
+class="sourceCode c">i <span class="op">=</span> i <span class="op">+</span> <span class="dv">1</span></code>
+at the end of the body</p></li>
+<li><p>The order of the tests matters: once <code
+class="sourceCode c">speed <span class="op">&lt;=</span> <span class="dv">50</span></code>
+is False, <code
+class="sourceCode c">speed <span class="op">&lt;=</span> <span class="dv">60</span></code>
+only has to catch 51 to 60</p></li>
+<li><p>The three paths <span class="alert">join</span> before <code
+class="sourceCode c">i <span class="op">=</span> i <span class="op">+</span> <span class="dv">1</span></code>,
+so every car is counted</p></li>
+<li><p>The ticket total is printed <span class="alert">after</span> the
+loop</p></li>
 </ul>
 </div>
-</section>
-<section id="problem-5-missing-break" class="level3">
-<h3>Problem 5: Missing <code>break</code></h3>
-<p>What prints if <code class="sourceCode c">day</code> is <code
-class="sourceCode c"><span class="dv">2</span></code>?</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="op">(</span>day<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">1</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Mon</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">2</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Tue</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">3</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Wed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Invalid</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</section>
-<section id="solution-5-missing-break" class="level3">
-<h3>Solution 5: Missing <code>break</code></h3>
-<div class="sourceCode" id="cb11"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="op">(</span>day<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">1</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Mon</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">2</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Tue</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span>   <span class="co">// no break!</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="dv">3</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Wed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span> <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">default</span><span class="op">:</span> printf<span class="op">(</span><span class="st">&quot;Invalid</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Prints <span class="alert"><code>Tue</code></span> <em>and</em>
-<code>Wed</code> – once <code
-class="sourceCode c"><span class="cf">case</span> <span class="dv">2</span></code>
-matches, execution keeps running until it hits a <code
-class="sourceCode c"><span class="cf">break</span></code> or the end of
-the <code class="sourceCode c"><span class="cf">switch</span></code>.
-Fix: add <code
-class="sourceCode c"><span class="cf">break</span><span class="op">;</span></code>
-after each case’s statements.</p>
-</section>
-<section id="problem-6-conversion-character-mismatch" class="level3">
-<h3>Problem 6: Conversion Character Mismatch</h3>
-<p>What does this print?</p>
-<div class="sourceCode" id="cb12"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> price <span class="op">=</span> <span class="fl">19.99</span><span class="op">;</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Price: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> price<span class="op">);</span></span></code></pre></div>
-</section>
-<section id="solution-6-conversion-character-mismatch" class="level3">
-<h3>Solution 6: Conversion Character Mismatch</h3>
-<div class="sourceCode" id="cb13"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> price <span class="op">=</span> <span class="fl">19.99</span><span class="op">;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="co">// </span><span class="al">BUG</span><span class="co">: %d expects an int</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;Price: </span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> price<span class="op">);</span></span></code></pre></div>
-<p><span class="alert">Undefined behavior</span> – <code>%d</code> reads
-the bytes of <code class="sourceCode c">price</code> as if they were an
-<code class="sourceCode c"><span class="dt">int</span></code>, producing
-garbage output (not <code
-class="sourceCode c"><span class="dv">19</span></code> or <code
-class="sourceCode c"><span class="dv">20</span></code>). Fix: match the
-conversion character to the type,
-<code>printf("Price: %.2f\n", price);</code>.</p>
-</section>
-<section id="problem-7-tracing-nested-loops" class="level3">
-<h3>Problem 7: Tracing Nested Loops</h3>
-<div class="columns">
-<div class="column figure-col">
-<div class="center">
-<p><img src="fig07.svg?v=49dd4f82" alt="Flow diagram with boxes: Start; Declare variables: int i, j, count = 0; i = 3; i &gt;= 1?; j = 1; j &lt; i?; count = count + j; j = j + 1; i = i - 1; Print count; Stop" class="diagram" loading="lazy"
-width="606" /></p>
-</div>
-</div><div class="column">
-<p>Each time the <code>count</code> box runs, write down <code
-class="sourceCode c">i</code>, <code class="sourceCode c">j</code>, and
-<code class="sourceCode c">count</code> <em>after</em> the box. Careful:
-the outer loop counts <em>down</em>.</p>
-<table>
-<thead>
-<tr class="header">
-<th style="text-align: center;">#</th>
-<th style="text-align: left;"><code>i</code></th>
-<th style="text-align: left;"><code>j</code></th>
-<th style="text-align: left;"><code>count</code></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: center;">1</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">2</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">3</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">4</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="odd">
-<td style="text-align: center;">5</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-<tr class="even">
-<td style="text-align: center;">6</td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-<td style="text-align: left;"></td>
-</tr>
-</tbody>
-</table>
-<p>What does the program print?</p>
-</div>
 </div>
 </section>
-<section id="try-it-trace-new-nested-loops-problem-7" class="level3">
-<h3>Try It: Trace New Nested Loops (Problem 7)</h3>
-<div class="tryit">
-<p>Practise on new nested loops built like Problem 7. Fill in the trace
-table on the page, then step through the diagram: it checks each row of
-your table as the program reaches the <code
-class="sourceCode c">sum</code> box.</p>
-<div class="center">
-<p><span><a
-href="https://selkirk-cpsc.github.io/cpsc100-course/demos/review-nested-trace/"
-class="demo-link" target="_blank"
-rel="noopener"><code>selkirk-cpsc.github.io/cpsc100-course/demos/review-nested-trace/</code></a></span></p>
-</div>
+<section id="step-3-test" class="level3">
+<h3>Step 3: Test</h3>
 <ul>
-<li><p>Watch the <code
-class="sourceCode c">j <span class="op">=</span> i</code> box: where
-does the inner loop start when <code class="sourceCode c">i</code> is
-2?</p></li>
-<li><p>Change both <code>3</code>s to <code>4</code>: how many rows does
-your trace table need?</p></li>
+<li><p><strong>An ordinary test:</strong> <code
+class="text">4 45 58 72 50</code> gives <code class="text">OK</code>,
+<code class="text">Warning</code>, <code class="text">Ticket</code>,
+<code class="text">OK</code> and <code
+class="text">Tickets: 1</code></p></li>
+<li><p><strong>Edge cases:</strong></p>
+<ul>
+<li><p>On the limits, <code class="text">4 50 51 60 61</code>: <code
+class="text">OK</code>, <code class="text">Warning</code>, <code
+class="text">Warning</code>, <code class="text">Ticket</code> and <code
+class="text">Tickets: 1</code>. This catches <code
+class="sourceCode c"><span class="op">&lt;</span></code> written where
+<code class="sourceCode c"><span class="op">&lt;=</span></code> was
+meant</p></li>
+<li><p>No cars, <code class="text">0</code>: no speeds are read, and it
+prints <code class="text">Tickets: 0</code></p></li>
+</ul></li>
+<li><p>Edge cases come from the <span class="alert">problem</span>: the
+limits 50 and 60, and no cars at all</p></li>
 </ul>
-</div>
-</section>
-</section>
-<section id="common-mistakes" class="level2">
-<h2>Common Mistakes</h2>
-<section id="mistake-conversion-character-mismatch" class="level3">
-<h3>Mistake: Conversion Character Mismatch</h3>
-<div class="columns">
-<div class="column">
-<p><strong>Buggy</strong></p>
-<div class="sourceCode" id="cb14"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> gpa <span class="op">=</span> <span class="fl">3.85</span><span class="op">;</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> gpa<span class="op">);</span></span></code></pre></div>
-</div><div class="column">
-<p><strong>Fixed</strong></p>
-<div class="sourceCode" id="cb15"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> gpa <span class="op">=</span> <span class="fl">3.85</span><span class="op">;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%.2f\n</span><span class="st">&quot;</span><span class="op">,</span> gpa<span class="op">);</span></span></code></pre></div>
-</div>
-</div>
-<p><span class="alert">Rule:</span> the conversion character must match
-the variable’s type – <code>%d</code> for <code
-class="sourceCode c"><span class="dt">int</span></code>,
-<code>%f</code>/<code>%.Nf</code> for <code
-class="sourceCode c"><span class="dt">float</span></code>/<code
-class="sourceCode c"><span class="dt">double</span></code>.<br />
-<strong>Type:</strong> logic error (it compiles, with a warning, but
-prints garbage).</p>
-</section>
-<section id="mistake-instead-of" class="level3">
-<h3>Mistake: <code>=</code> Instead of <code>==</code></h3>
-<div class="columns">
-<div class="column">
-<p><strong>Buggy</strong></p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>count <span class="op">=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Empty</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</div><div class="column">
-<p><strong>Fixed</strong></p>
-<div class="sourceCode" id="cb17"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>count <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Empty</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</div>
-</div>
-<p><span class="alert">Rule:</span> <code
-class="sourceCode c"><span class="op">=</span></code> assigns a value;
-<code class="sourceCode c"><span class="op">==</span></code> compares
-two values. A condition should almost always use <code
-class="sourceCode c"><span class="op">==</span></code>.<br />
-<strong>Type:</strong> logic error (it compiles, but the condition is
-wrong).</p>
-</section>
-<section id="mistake-forgetting-in-scanf" class="level3">
-<h3>Mistake: Forgetting <code>&amp;</code> in <code>scanf</code></h3>
-<div class="columns">
-<div class="column">
-<p><strong>Buggy</strong></p>
-<div class="sourceCode" id="cb18"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> age<span class="op">;</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>scanf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> age<span class="op">);</span></span></code></pre></div>
-</div><div class="column">
-<p><strong>Fixed</strong></p>
-<div class="sourceCode" id="cb19"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> age<span class="op">;</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>scanf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">&amp;</span>age<span class="op">);</span></span></code></pre></div>
-</div>
-</div>
-<p><span class="alert">Rule:</span> <code
-class="sourceCode c">scanf</code> needs the <em>address</em> of a
-numeric or <code
-class="sourceCode c"><span class="dt">char</span></code> variable to
-store into – <code>&amp;</code> provides that address.<br />
-<strong>Type:</strong> runtime error (it compiles, with a warning, then
-crashes).</p>
-</section>
-<section id="mistake-missing-braces-around-a-loop-body" class="level3">
-<h3>Mistake: Missing Braces Around a Loop Body</h3>
-<div class="columns">
-<div class="column">
-<p><strong>Buggy</strong></p>
-<div class="sourceCode" id="cb20"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">)</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">);</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    i<span class="op">++;</span></span></code></pre></div>
-</div><div class="column">
-<p><strong>Fixed</strong></p>
-<div class="sourceCode" id="cb21"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;</span><span class="sc">%d\n</span><span class="st">&quot;</span><span class="op">,</span> i<span class="op">);</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    i<span class="op">++;</span></span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</div>
-</div>
-<p><span class="alert">Rule:</span> without braces, only the
-<em>first</em> statement is the loop body. <code
-class="sourceCode c">i<span class="op">++</span></code> never runs
-inside the loop, so <code class="sourceCode c">i</code> stays 0 and it
-prints 0 forever. Indenting doesn’t change this.<br />
-<strong>Type:</strong> logic error (it compiles and runs, but never
-stops).</p>
-</section>
-<section id="mistake-missing-break-in-switch" class="level3">
-<h3>Mistake: Missing <code>break</code> in <code>switch</code></h3>
-<div class="columns">
-<div class="column">
-<p><strong>Buggy</strong></p>
-<div class="sourceCode" id="cb22"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="op">(</span>grade<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">case</span> <span class="ch">&#39;A&#39;</span><span class="op">:</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Great</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">case</span> <span class="ch">&#39;B&#39;</span><span class="op">:</span></span>
-<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Good</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</div><div class="column">
-<p><strong>Fixed</strong></p>
-<div class="sourceCode" id="cb23"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="op">(</span>grade<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="cf">case</span> <span class="ch">&#39;A&#39;</span><span class="op">:</span></span>
-<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Great</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">case</span> <span class="ch">&#39;B&#39;</span><span class="op">:</span></span>
-<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    printf<span class="op">(</span><span class="st">&quot;Good</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span>
-<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-</div>
-</div>
-<p><span class="alert">Rule:</span> without <code
-class="sourceCode c"><span class="cf">break</span></code>, execution
-falls through into the next case regardless of its label.<br />
-<strong>Type:</strong> logic error (it compiles, but runs the wrong
-cases).</p>
+<p>For more practice, take a tutorial problem you’ve already coded and
+design it again from a blank page.</p>
 </section>
 </section>
 <section id="questions" class="level2">
