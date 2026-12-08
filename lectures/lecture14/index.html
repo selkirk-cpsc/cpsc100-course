@@ -196,6 +196,9 @@
 the Final Covers</a></li>
 <li><a href="#recap-weeks-10-and-12"
 id="toc-recap-weeks-10-and-12">Recap: Weeks 10 and 12</a></li>
+<li><a href="#worked-example-designing-a-program"
+id="toc-worked-example-designing-a-program">Worked Example: Designing a
+Program</a></li>
 <li><a href="#questions" id="toc-questions">Questions?</a></li>
 </ul>
 </nav>
@@ -242,29 +245,6 @@ class="sourceCode c">scanf</code></p></li>
 </ul>
 </div>
 </div>
-</section>
-<section id="designing-before-coding" class="level3">
-<h3>Designing Before Coding</h3>
-<p>One exam question gives you a problem in plain English and asks you
-to <span class="alert">design</span> the program, not write it in C.</p>
-<ol>
-<li><p><strong>Plan:</strong> which functions would you write? Give each
-one’s <span class="alert">prototype</span> and say what it does. <code
-class="sourceCode c">main<span class="op">()</span></code> does no
-calculating</p></li>
-<li><p><strong>Draw:</strong> a flow diagram for the inside of a
-function, from an oval with its name and parameters to an oval with
-<code
-class="sourceCode c"><span class="cf">return</span></code></p></li>
-<li><p><strong>Draw:</strong> a flow diagram for <code
-class="sourceCode c">main<span class="op">()</span></code>, from Start
-to Stop. Each call is a <span class="alert">function-call box</span>: a
-box holding the call, such as <code
-class="sourceCode c">n <span class="op">=</span> read_weights<span class="op">(</span>weights<span class="op">,</span> <span class="dv">50</span><span class="op">)</span></code></p></li>
-<li><p><strong>Test:</strong> choose inputs, and the output you expect
-for each. Include an <span class="alert">edge case</span>: no data, a
-full array, a tie, a zero</p></li>
-</ol>
 </section>
 <section id="how-to-use-the-review-sheet" class="level3">
 <h3>How to Use the Review Sheet</h3>
@@ -413,6 +393,178 @@ done</p></li>
 <span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="co">// use one line</span></span>
 <span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>fclose<span class="op">(</span>in<span class="op">);</span></span></code></pre></div>
+</section>
+</section>
+<section id="worked-example-designing-a-program" class="level2">
+<h2>Worked Example: Designing a Program</h2>
+<section id="designing-before-coding" class="level3">
+<h3>Designing Before Coding</h3>
+<p>One exam question gives you a problem in plain English and asks you
+to <span class="alert">design</span> the program, not write it in C.</p>
+<ol>
+<li><p><strong>Plan:</strong> which functions would you write? Give each
+one’s <span class="alert">prototype</span> and say what it does. <code
+class="sourceCode c">main<span class="op">()</span></code> does no
+calculating</p></li>
+<li><p><strong>Draw:</strong> a flow diagram for the inside of a
+function, from an oval with its name and parameters to an oval with
+<code
+class="sourceCode c"><span class="cf">return</span></code></p></li>
+<li><p><strong>Draw:</strong> a flow diagram for <code
+class="sourceCode c">main<span class="op">()</span></code>, from Start
+to Stop. Each call is a <span class="alert">function-call box</span>: a
+box holding the call, such as <code
+class="sourceCode c">avg <span class="op">=</span> average<span class="op">(</span>km<span class="op">,</span> <span class="dv">7</span><span class="op">)</span></code></p></li>
+<li><p><strong>Test:</strong> choose inputs, and the output you expect
+for each. Include an <span class="alert">edge case</span>: an input
+where a careless program could go wrong</p></li>
+</ol>
+</section>
+<section id="example-a-week-of-running" class="level3">
+<h3>Example: A Week of Running</h3>
+<p>A runner types how far they ran on each of the <span class="alert">7
+days</span> of a week, in whole kilometres. A day’s distance must be
+<span class="alert">0 to 50</span> km: if it isn’t, the program says so
+and reads that day again. Then it prints the week’s average, and how
+many days were <span class="alert">above</span> the average.</p>
+<p>For <code class="text">5 12 0 8 60 9 3 7</code>, the 60 is rejected
+and day 5 is read again (as 9). It prints:</p>
+<pre class="text"><code>Average: 6.3 km
+Days above average: 4</code></pre>
+<p>We’ll do what the exam asks: <strong>plan</strong> the functions,
+draw the function that <strong>reads</strong>, draw <code
+class="sourceCode c">main<span class="op">()</span></code>, then
+<strong>test</strong>.</p>
+</section>
+<section id="step-1-plan" class="level3">
+<h3>Step 1: Plan</h3>
+<div class="sourceCode" id="cb8"><pre class="sourceCode c"><code class="sourceCode c"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// reads one day&#39;s km, asking again until it is 0 to 50</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> read_day<span class="op">(</span><span class="dt">int</span> day<span class="op">);</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// fills km[0] to km[days - 1], one read_day() call per day</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> read_week<span class="op">(</span><span class="dt">int</span> km<span class="op">[],</span> <span class="dt">int</span> days<span class="op">);</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">// returns the average of the first n distances</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="dt">float</span> average<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> km<span class="op">[],</span> <span class="dt">int</span> n<span class="op">);</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">// returns how many of the first n distances are above limit</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_above<span class="op">(</span><span class="dt">const</span> <span class="dt">int</span> km<span class="op">[],</span> <span class="dt">int</span> n<span class="op">,</span> <span class="dt">float</span> limit<span class="op">);</span></span></code></pre></div>
+<ul>
+<li><p>Each function does <span class="alert">one job</span>. <code
+class="sourceCode c">read_week<span class="op">()</span></code> hands
+each day to <code
+class="sourceCode c">read_day<span class="op">()</span></code>: a
+function can call another function</p></li>
+<li><p>We need an <span class="alert">array</span>: the average isn’t
+known until all 7 days are in, and only then can we count the days above
+it</p></li>
+<li><p><code
+class="sourceCode c">count_above<span class="op">()</span></code> gets
+the average as a parameter: <code
+class="sourceCode c">main<span class="op">()</span></code> passes the
+result of one call into the next</p></li>
+</ul>
+</section>
+<section id="step-2-the-function-that-reads-one-day" class="level3">
+<h3>Step 2: The Function That Reads One Day</h3>
+<div class="columns">
+<div class="column figure-col">
+<div class="center">
+<p><img src="fig01.svg?v=03753f9d" alt="Flow diagram for read_day(day): print &quot;Day &quot;, day, &quot; km: &quot;, read km, then a diamond &quot;km &lt; 0 || km &gt; 50?&quot;. True leads to the loop body: print &quot;Out of range, try again: &quot;, read km, and back to the diamond. False leads to return km." class="diagram" loading="lazy"
+width="499" /></p>
+</div>
+</div><div class="column">
+<ul>
+<li><p>Read once <span class="alert">before</span> the diamond, then
+again at the end of the body</p></li>
+<li><p>The diamond asks “is it <span class="alert">bad</span>?”: True
+means try again, False means the value is good</p></li>
+<li><p>No count here: the loop runs as many times as the runner gets it
+wrong, maybe zero</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="step-2-cont.-the-function-that-reads-the-week"
+class="level3">
+<h3>Step 2 (cont.): The Function That Reads the Week</h3>
+<div class="columns">
+<div class="column figure-col">
+<div class="center">
+<p><img src="fig02.svg?v=0aaceffa" alt="Flow diagram for read_week(km, days): i = 0, then a diamond &quot;i &lt; days?&quot;. True leads to the loop body: a function-call box km[i] = read_day(i + 1), then i = i + 1, and back to the diamond. False leads to return." class="diagram" loading="lazy"
+width="399" /></p>
+</div>
+</div><div class="column">
+<ul>
+<li><p>A counting loop: exactly <code class="sourceCode c">days</code>
+calls</p></li>
+<li><p>The call to <code
+class="sourceCode c">read_day<span class="op">()</span></code> is a
+<span class="alert">function-call box</span>, inside another function’s
+diagram</p></li>
+<li><p>Day numbers start at 1, indexes at 0: day <code
+class="sourceCode c">i <span class="op">+</span> <span class="dv">1</span></code>
+goes in <code
+class="sourceCode c">km<span class="op">[</span>i<span class="op">]</span></code></p></li>
+<li><p><code
+class="sourceCode c">read_week<span class="op">()</span></code> returns
+nothing (<code
+class="sourceCode c"><span class="dt">void</span></code>), so its oval
+is a plain <code
+class="sourceCode c"><span class="cf">return</span></code></p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="step-3-main" class="level3">
+<h3>Step 3: <code>main()</code></h3>
+<div class="columns">
+<div class="column figure-col">
+<div class="center">
+<p><img src="fig03.svg?v=0269e3d6" alt="Flow diagram for main(): Start, int km[7], then call boxes read_week(km, 7), avg = average(km, 7) and above = count_above(km, 7, avg), then print avg and above, then Stop." class="diagram" loading="lazy"
+width="325" /></p>
+</div>
+</div><div class="column">
+<ul>
+<li><p><code class="sourceCode c">main<span class="op">()</span></code>
+only calls and prints: every calculation is in a function</p></li>
+<li><p><code
+class="sourceCode c">read_week<span class="op">()</span></code> returns
+nothing, so its box has no <code
+class="sourceCode c"><span class="op">=</span></code></p></li>
+<li><p>The order matters: <code class="sourceCode c">avg</code> must
+exist before <code
+class="sourceCode c">count_above<span class="op">()</span></code> can
+use it</p></li>
+<li><p>No “no data” check: there are always 7 days</p></li>
+</ul>
+</div>
+</div>
+</section>
+<section id="step-4-test" class="level3">
+<h3>Step 4: Test</h3>
+<ul>
+<li><p><strong>An ordinary test:</strong> <code
+class="text">5 12 0 8 60 9 3 7</code> gives <code
+class="text">Average: 6.3 km</code> and <code
+class="text">Days above average: 4</code> (12, 8, 9 and 7)</p></li>
+<li><p><strong>Edge cases:</strong></p>
+<ul>
+<li><p>Every day the same, <code class="text">5 5 5 5 5 5 5</code>:
+<code class="text">Average: 5.0 km</code> and <code
+class="text">Days above average: 0</code>. Equal to the average is not
+above it</p></li>
+<li><p>On the limits, <code class="text">-1 51 0 50 0 0 0 0 0</code>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+and 51 are rejected, 0 and 50 are accepted. <code
+class="text">Average: 7.1 km</code>, <code
+class="text">Days above average: 1</code></p></li>
+</ul></li>
+<li><p>Edge cases come from the <span class="alert">problem</span>:
+here, the limits 0 and 50, and “above” versus “at least”</p></li>
+</ul>
+<p>Now try the design question on the review sheet (Section 11(a)) on
+your own.</p>
 </section>
 </section>
 <section id="questions" class="level2">
